@@ -7,7 +7,7 @@ use eframe::egui::{
 };
 use hdi_core::{draw, mods, Kind, VoiceMode, KINDS};
 
-use super::app::{App, Page, Reel, CODE};
+use super::app::{App, Notice, Page, Reel, CODE};
 use super::i18n::{self, UI_LANGS, VOICE_LANGS};
 use super::theme::{self, display, fit, text, BLUE, DEEP, LINE, MUTED, NAVY, WHITE, YELLOW};
 
@@ -180,10 +180,6 @@ impl App {
             Page::Folders => {
                 let body = body.with_max_y(full.bottom() - NOTICE - 18.0);
                 self.folders(ui, body);
-                self.notice_bar(ui, Rect::from_min_max(
-                    pos2(body.left(), full.bottom() - NOTICE - 8.0),
-                    pos2(body.right(), full.bottom() - 8.0),
-                ));
             }
             Page::Voices(kind) => {
                 self.voices(ui, body, kind);
@@ -607,8 +603,14 @@ impl App {
         let p = ui.painter();
         fit(p, body.left_top() + vec2(0.0, 26.0), Align2::LEFT_CENTER, &s.t("setup_title").to_uppercase(),
             display(46.0), WHITE, body.width() - 260.0);
-        fit(p, body.left_top() + vec2(0.0, 68.0), Align2::LEFT_CENTER, s.t("setup_sub"), text(17.0),
-            MUTED, body.width());
+        let line = Rect::from_min_size(body.left_top() + vec2(0.0, 52.0), vec2(body.width(), 34.0));
+        match &self.notice {
+            Some(n) => notice_plate(ui, line, n),
+            None => {
+                fit(p, line.left_center(), Align2::LEFT_CENTER, s.t("setup_sub"), text(17.0), MUTED,
+                    body.width());
+            }
+        }
         let auto = Rect::from_min_size(pos2(body.right() - 240.0, body.top() + 6.0), vec2(240.0, 40.0));
         if button(ui, auto, s.t("auto"), quiet(), true).clicked() {
             self.auto_find();
@@ -639,9 +641,9 @@ impl App {
         let s = self.s();
         let (name, hint, dir) = match kind {
             None => (s.t("folder_game"), "hint_game", self.cfg.game()),
-            Some(k @ Kind::Helldiver) => ("Helldivers International", "hint_hd", self.cfg.dir(k)),
-            Some(k @ Kind::Ship) => (s.tab(k), "hint_ship", self.cfg.dir(k)),
-            Some(k @ Kind::Mission) => (s.tab(k), "hint_mission", self.cfg.dir(k)),
+            Some(k @ Kind::Helldiver) => (self.mod_name(k), "hint_hd", self.cfg.dir(k)),
+            Some(k @ Kind::Ship) => (self.mod_name(k), "hint_ship", self.cfg.dir(k)),
+            Some(k @ Kind::Mission) => (self.mod_name(k), "hint_mission", self.cfg.dir(k)),
         };
         let dir = dir.map(|d| d.display().to_string());
         let ok = dir.is_some();
@@ -684,6 +686,22 @@ impl App {
             }
         }
     }
+}
+
+/// El resultado de la última acción, junto al botón que la causó. Parte en
+/// blanco y toma su color, para que se note aunque el texto sea el mismo.
+fn notice_plate(ui: &Ui, rect: Rect, n: &Notice) {
+    const FLASH: f32 = 0.6;
+    let left = 1.0 - n.at.elapsed().as_secs_f32() / FLASH;
+    if left > 0.0 {
+        ui.ctx().request_repaint();
+    }
+    let color = n.color.lerp_to_gamma(WHITE, left.max(0.0));
+    let p = ui.painter();
+    theme::shadow(p, rect, 3, 10, 120);
+    theme::plate(p, rect, 10.0, color, color, Stroke::NONE);
+    fit(p, rect.left_center() + vec2(18.0, 0.0), Align2::LEFT_CENTER, &n.text, text(17.0), DEEP,
+        rect.width() - 36.0);
 }
 
 /// Las ranuras que trae el mod, en el orden pedido; las que no conozcamos (un

@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver};
+use std::time::Instant;
 
 use eframe::egui::{self, Color32, Key};
 use hdi_core::ledger::{self, State};
@@ -28,6 +29,7 @@ pub enum Page {
 pub struct Notice {
     pub text: String,
     pub color: Color32,
+    pub at: Instant,
 }
 
 pub struct Spin {
@@ -88,7 +90,7 @@ impl App {
     }
 
     pub fn say(&mut self, text: impl Into<String>, color: Color32) {
-        self.notice = Some(Notice { text: text.into(), color });
+        self.notice = Some(Notice { text: text.into(), color, at: Instant::now() });
     }
 
     /// Muestra lo que está sonando ahora según la carpeta del juego.
@@ -110,7 +112,7 @@ impl App {
 
     // -- carpetas --
 
-    fn fill_folders(&mut self) -> bool {
+    fn fill_folders(&mut self) {
         if self.cfg.game().is_none()
             && let Some(dir) = detect::find_game()
         {
@@ -121,16 +123,37 @@ impl App {
                 *self.cfg.dir_mut(kind) = dir;
             }
         }
-        self.cfg.game().is_some() && KINDS.iter().any(|k| self.cfg.dir(*k).is_some())
     }
 
+    /// Siempre termina con un aviso: qué se encontró y qué falta.
     pub fn auto_find(&mut self) {
         self.notice = None;
-        if !self.fill_folders() {
-            self.say(self.s().t("auto_none"), theme::YELLOW);
-        }
+        self.fill_folders();
         self.cfg.save();
         self.read_state();
+        let s = self.s();
+        let mut all = vec![(s.t("folder_game"), self.cfg.game().is_some())];
+        all.extend(KINDS.map(|k| (self.mod_name(k), self.cfg.dir(k).is_some())));
+        let names = |found: bool| {
+            let names: Vec<_> = all.iter().filter(|(_, ok)| *ok == found).map(|(n, _)| *n).collect();
+            names.join(", ")
+        };
+        let (found, missing) = (names(true), names(false));
+        if missing.is_empty() {
+            self.say(s.t("auto_ok"), theme::GREEN);
+        } else if found.is_empty() {
+            self.say(s.t("auto_none"), theme::RED);
+        } else {
+            let text = s.t("auto_some").replace("{a}", &found).replace("{b}", &missing);
+            self.say(text, theme::YELLOW);
+        }
+    }
+
+    pub fn mod_name(&self, kind: Kind) -> &'static str {
+        match kind {
+            Kind::Helldiver => "Helldivers International",
+            _ => self.s().tab(kind),
+        }
     }
 
     pub fn choose_game(&mut self) {
