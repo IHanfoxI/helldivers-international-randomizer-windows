@@ -91,7 +91,8 @@ jobs:
           (cd pkg && zip -9 "../$APP-Linux.zip" *)
           sha256sum "target/release/$APP" "$APP-Linux.zip"
 
-      - uses: actions/upload-artifact@v4
+      # Sin archive, se descarga este mismo zip y no uno dentro de otro.
+      - uses: actions/upload-artifact@v7
         with:
-          name: HelldiversInternational-Randomizer-linux
           path: HelldiversInternational-Randomizer-Linux.zip
+          archive: false
