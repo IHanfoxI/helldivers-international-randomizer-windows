@@ -645,8 +645,7 @@ impl App {
         fit(p, pos2(x, y), Align2::LEFT_CENTER, s.t("code"), text(15.0), MUTED, rect.right() - x);
 
         let row = Rect::from_min_max(pos2(rect.left(), rect.bottom() - 40.0), rect.max);
-        let n = if cfg!(windows) { 3.0 } else { 2.0 };
-        let w = (row.width() - 10.0 * (n - 1.0)) / n;
+        let w = (row.width() - 20.0) / 3.0;
         let cell = |i: f32| Rect::from_min_size(row.min + vec2(i * (w + 10.0), 0.0), vec2(w, 40.0));
         let only = s.with("go_one", s.tab(kind));
         if button(ui, cell(0.0), &only, quiet(), self.ready(Some(kind)) && !busy).clicked() {
@@ -656,7 +655,7 @@ impl App {
         if button(ui, cell(1.0), s.t("undo"), quiet(), drawn && !busy).clicked() {
             self.undo();
         }
-        if cfg!(windows) && button(ui, cell(2.0), s.t("play"), quiet(), !busy).clicked() {
+        if button(ui, cell(2.0), s.t("play"), quiet(), !busy).clicked() {
             self.play();
         }
     }

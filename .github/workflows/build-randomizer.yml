@@ -8,6 +8,7 @@ on:
       - tests/**
       - assets/**
       - build.rs
+      - packaging/**
       - Cargo.toml
       - Cargo.lock
       - .cargo/**
@@ -81,7 +82,16 @@ jobs:
           fi
           kill $pid
 
+      # Un zip propio: el que arma GitHub pierde el permiso de ejecución.
+      - name: package
+        run: |
+          mkdir pkg
+          install -m755 "target/release/$APP" pkg/
+          install -m644 packaging/linux/README.txt pkg/
+          (cd pkg && zip -9 "../$APP-Linux.zip" *)
+          sha256sum "target/release/$APP" "$APP-Linux.zip"
+
       - uses: actions/upload-artifact@v4
         with:
           name: HelldiversInternational-Randomizer-linux
-          path: target/release/HelldiversInternational-Randomizer
+          path: HelldiversInternational-Randomizer-Linux.zip

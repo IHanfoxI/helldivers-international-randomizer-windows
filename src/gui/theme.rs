@@ -55,7 +55,13 @@ pub fn install_fonts(ctx: &egui::Context, ui_lang: &str) {
     cjk.sort_by_key(|l| *l != ui_lang);
     // Las de arriba solo traen los caracteres de la interfaz. Para rutas de
     // carpetas en otros alfabetos, la del sistema si está.
-    if let Ok(bytes) = std::fs::read("C:\\Windows\\Fonts\\msyh.ttc") {
+    let system = [
+        "C:\\Windows\\Fonts\\msyh.ttc",
+        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/google-noto-sans-cjk-fonts/NotoSansCJK-Regular.ttc",
+    ];
+    if let Some(bytes) = system.iter().find_map(|f| std::fs::read(f).ok()) {
         fonts.font_data.insert("system".into(), Arc::new(FontData::from_owned(bytes)));
         cjk.push("system");
     }
