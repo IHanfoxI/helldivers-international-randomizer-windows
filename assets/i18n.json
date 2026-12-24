@@ -30,9 +30,8 @@
    "setup_title": "Where are your mods?",
    "setup_sub": "You need the game folder and at least one mod. Skip the ones you don't use.",
    "auto": "Find automatically",
-   "auto_ok": "All set: the game and your three mods were found.",
-   "auto_some": "Found: {a}. Missing: {b}. Choose those folders yourself.",
-   "auto_none": "No folders found. Choose them yourself.",
+   "auto_ok": "The game and your three mods were found.",
+   "auto_none": "Couldn't find everything. Choose the missing folders yourself.",
    "choose": "Choose…",
    "clear": "Remove",
    "folder_game": "Helldivers 2",
@@ -52,7 +51,11 @@
    "err_broken": "A mod file is damaged. Unzip the mod again and retry: {e}",
    "missing_mod": "You haven't added this mod yet.",
    "code": "Or enter the code with the arrow keys",
-   "last_lang": "At least one language has to stay in the draw."
+   "last_lang": "At least one language has to stay in the draw.",
+   "pop_ok": "All set",
+   "pop_warn": "Heads up",
+   "pop_err": "Something went wrong",
+   "got_it": "Got it"
   },
   "langs": {
    "us": "English",
@@ -123,9 +126,8 @@
    "setup_title": "¿Dónde están tus mods?",
    "setup_sub": "Necesitas la carpeta del juego y al menos un mod. Salta los que no uses.",
    "auto": "Buscar automáticamente",
-   "auto_ok": "Todo listo: se encontró el juego y tus tres mods.",
-   "auto_some": "Se encontró: {a}. Falta: {b}. Elige tú esas carpetas.",
-   "auto_none": "No se encontró ninguna carpeta. Elígelas tú.",
+   "auto_ok": "Se encontró el juego y tus tres mods.",
+   "auto_none": "No se encontró todo. Elige tú las carpetas que faltan.",
    "choose": "Elegir…",
    "clear": "Quitar",
    "folder_game": "Helldivers 2",
@@ -145,7 +147,11 @@
    "err_broken": "Un archivo del mod está dañado. Descomprime el mod de nuevo y reintenta: {e}",
    "missing_mod": "Todavía no agregas este mod.",
    "code": "O ingresa el código con las flechas",
-   "last_lang": "Tiene que quedar al menos un idioma en el sorteo."
+   "last_lang": "Tiene que quedar al menos un idioma en el sorteo.",
+   "pop_ok": "Todo listo",
+   "pop_warn": "Ojo",
+   "pop_err": "Algo salió mal",
+   "got_it": "Entendido"
   },
   "langs": {
    "us": "Inglés",
@@ -216,9 +222,8 @@
    "setup_title": "MODはどこにありますか？",
    "setup_sub": "ゲームのフォルダとMODが1つ以上必要です。使わないものは空欄で構いません。",
    "auto": "自動で探す",
-   "auto_ok": "準備完了：ゲームと3つのMODが見つかりました。",
-   "auto_some": "見つかりました：{a}。未検出：{b}。残りのフォルダを選んでください。",
-   "auto_none": "フォルダが見つかりませんでした。自分で選んでください。",
+   "auto_ok": "ゲームと3つのMODが見つかりました。",
+   "auto_none": "一部が見つかりませんでした。残りのフォルダを選んでください。",
    "choose": "選択…",
    "clear": "解除",
    "folder_game": "Helldivers 2",
@@ -238,7 +243,11 @@
    "err_broken": "MODのファイルが壊れています。もう一度解凍してからやり直してください：{e}",
    "missing_mod": "このMODはまだ追加されていません。",
    "code": "または矢印キーでコードを入力",
-   "last_lang": "少なくとも1つの言語を残してください。"
+   "last_lang": "少なくとも1つの言語を残してください。",
+   "pop_ok": "準備完了",
+   "pop_warn": "ご確認ください",
+   "pop_err": "問題が発生しました",
+   "got_it": "OK"
   },
   "langs": {
    "us": "英語",
@@ -309,9 +318,8 @@
    "setup_title": "Wo sind deine Mods?",
    "setup_sub": "Du brauchst den Spielordner und mindestens einen Mod. Lass aus, was du nicht nutzt.",
    "auto": "Automatisch suchen",
-   "auto_ok": "Alles bereit: Spiel und alle drei Mods gefunden.",
-   "auto_some": "Gefunden: {a}. Es fehlt: {b}. Wähle diese Ordner selbst.",
-   "auto_none": "Keine Ordner gefunden. Wähle sie selbst.",
+   "auto_ok": "Das Spiel und alle drei Mods wurden gefunden.",
+   "auto_none": "Nicht alles gefunden. Wähle die fehlenden Ordner selbst.",
    "choose": "Wählen…",
    "clear": "Entfernen",
    "folder_game": "Helldivers 2",
@@ -331,7 +339,11 @@
    "err_broken": "Eine Mod-Datei ist beschädigt. Entpacke den Mod neu und versuche es noch einmal: {e}",
    "missing_mod": "Du hast diesen Mod noch nicht hinzugefügt.",
    "code": "Oder gib den Code mit den Pfeiltasten ein",
-   "last_lang": "Mindestens eine Sprache muss in der Auslosung bleiben."
+   "last_lang": "Mindestens eine Sprache muss in der Auslosung bleiben.",
+   "pop_ok": "Alles bereit",
+   "pop_warn": "Achtung",
+   "pop_err": "Etwas ist schiefgelaufen",
+   "got_it": "Verstanden"
   },
   "langs": {
    "us": "Englisch",
@@ -402,9 +414,8 @@
    "setup_title": "Où sont tes mods ?",
    "setup_sub": "Il te faut le dossier du jeu et au moins un mod. Laisse vides ceux que tu n'utilises pas.",
    "auto": "Chercher automatiquement",
-   "auto_ok": "Tout est prêt : le jeu et tes trois mods ont été trouvés.",
-   "auto_some": "Trouvé : {a}. Manquant : {b}. Choisis ces dossiers toi-même.",
-   "auto_none": "Aucun dossier trouvé. Choisis-les toi-même.",
+   "auto_ok": "Le jeu et tes trois mods ont été trouvés.",
+   "auto_none": "Tout n'a pas été trouvé. Choisis toi-même les dossiers manquants.",
    "choose": "Choisir…",
    "clear": "Retirer",
    "folder_game": "Helldivers 2",
@@ -424,7 +435,11 @@
    "err_broken": "Un fichier du mod est endommagé. Décompresse à nouveau le mod et réessaie : {e}",
    "missing_mod": "Tu n'as pas encore ajouté ce mod.",
    "code": "Ou entre le code avec les flèches",
-   "last_lang": "Il faut garder au moins une langue dans le tirage."
+   "last_lang": "Il faut garder au moins une langue dans le tirage.",
+   "pop_ok": "Tout est prêt",
+   "pop_warn": "Attention",
+   "pop_err": "Un problème est survenu",
+   "got_it": "Compris"
   },
   "langs": {
    "us": "Anglais",
@@ -495,9 +510,8 @@
    "setup_title": "Dove sono le tue mod?",
    "setup_sub": "Servono la cartella del gioco e almeno una mod. Salta quelle che non usi.",
    "auto": "Cerca automaticamente",
-   "auto_ok": "Tutto pronto: trovati il gioco e le tue tre mod.",
-   "auto_some": "Trovato: {a}. Manca: {b}. Scegli tu queste cartelle.",
-   "auto_none": "Nessuna cartella trovata. Sceglile tu.",
+   "auto_ok": "Trovati il gioco e le tue tre mod.",
+   "auto_none": "Non ho trovato tutto. Scegli tu le cartelle mancanti.",
    "choose": "Scegli…",
    "clear": "Rimuovi",
    "folder_game": "Helldivers 2",
@@ -517,7 +531,11 @@
    "err_broken": "Un file della mod è danneggiato. Estrai di nuovo la mod e riprova: {e}",
    "missing_mod": "Non hai ancora aggiunto questa mod.",
    "code": "Oppure inserisci il codice con le frecce",
-   "last_lang": "Deve restare almeno una lingua nel sorteggio."
+   "last_lang": "Deve restare almeno una lingua nel sorteggio.",
+   "pop_ok": "Tutto pronto",
+   "pop_warn": "Attenzione",
+   "pop_err": "Qualcosa è andato storto",
+   "got_it": "Ho capito"
   },
   "langs": {
    "us": "Inglese",
@@ -588,9 +606,8 @@
    "setup_title": "¿Dónde están tus mods?",
    "setup_sub": "Necesitas la carpeta del juego y al menos un mod. Salta los que no uses.",
    "auto": "Buscar automáticamente",
-   "auto_ok": "Todo listo: se encontró el juego y tus tres mods.",
-   "auto_some": "Se encontró: {a}. Falta: {b}. Elige tú esas carpetas.",
-   "auto_none": "No se encontró ninguna carpeta. Elígelas tú.",
+   "auto_ok": "Se encontró el juego y tus tres mods.",
+   "auto_none": "No se encontró todo. Elige tú las carpetas que faltan.",
    "choose": "Elegir…",
    "clear": "Quitar",
    "folder_game": "Helldivers 2",
@@ -610,7 +627,11 @@
    "err_broken": "Un archivo del mod está dañado. Descomprime el mod de nuevo y reintenta: {e}",
    "missing_mod": "Todavía no agregas este mod.",
    "code": "O ingresa el código con las flechas",
-   "last_lang": "Tiene que quedar al menos un idioma en el sorteo."
+   "last_lang": "Tiene que quedar al menos un idioma en el sorteo.",
+   "pop_ok": "Todo listo",
+   "pop_warn": "Ojo",
+   "pop_err": "Algo salió mal",
+   "got_it": "Entendido"
   },
   "langs": {
    "us": "Inglés",
@@ -681,9 +702,8 @@
    "setup_title": "Onde estão seus mods?",
    "setup_sub": "Você precisa da pasta do jogo e de pelo menos um mod. Pule os que não usa.",
    "auto": "Procurar automaticamente",
-   "auto_ok": "Tudo pronto: o jogo e seus três mods foram encontrados.",
-   "auto_some": "Encontrado: {a}. Falta: {b}. Escolha você mesmo essas pastas.",
-   "auto_none": "Nenhuma pasta encontrada. Escolha você mesmo.",
+   "auto_ok": "O jogo e seus três mods foram encontrados.",
+   "auto_none": "Nem tudo foi encontrado. Escolha você mesmo as pastas que faltam.",
    "choose": "Escolher…",
    "clear": "Remover",
    "folder_game": "Helldivers 2",
@@ -703,7 +723,11 @@
    "err_broken": "Um arquivo do mod está danificado. Descompacte o mod de novo e tente outra vez: {e}",
    "missing_mod": "Você ainda não adicionou este mod.",
    "code": "Ou digite o código com as setas",
-   "last_lang": "Pelo menos um idioma precisa ficar no sorteio."
+   "last_lang": "Pelo menos um idioma precisa ficar no sorteio.",
+   "pop_ok": "Tudo pronto",
+   "pop_warn": "Atenção",
+   "pop_err": "Algo deu errado",
+   "got_it": "Entendi"
   },
   "langs": {
    "us": "Inglês",
@@ -774,9 +798,8 @@
    "setup_title": "你的模组在哪里？",
    "setup_sub": "需要游戏文件夹和至少一个模组。不用的可以留空。",
    "auto": "自动查找",
-   "auto_ok": "一切就绪：已找到游戏和三个模组。",
-   "auto_some": "已找到：{a}。缺少：{b}。请自行选择这些文件夹。",
-   "auto_none": "没有找到文件夹。请自行选择。",
+   "auto_ok": "已找到游戏和三个模组。",
+   "auto_none": "没有全部找到。请自行选择缺少的文件夹。",
    "choose": "选择…",
    "clear": "移除",
    "folder_game": "Helldivers 2",
@@ -796,7 +819,11 @@
    "err_broken": "模组文件已损坏。请重新解压后再试：{e}",
    "missing_mod": "你还没有添加这个模组。",
    "code": "或用方向键输入代码",
-   "last_lang": "至少要保留一种语言。"
+   "last_lang": "至少要保留一种语言。",
+   "pop_ok": "一切就绪",
+   "pop_warn": "请注意",
+   "pop_err": "出现问题",
+   "got_it": "知道了"
   },
   "langs": {
    "us": "英语",
@@ -867,9 +894,8 @@
    "setup_title": "Где ваши моды?",
    "setup_sub": "Нужна папка игры и хотя бы один мод. Ненужные можно пропустить.",
    "auto": "Найти автоматически",
-   "auto_ok": "Всё готово: игра и три мода найдены.",
-   "auto_some": "Найдено: {a}. Не хватает: {b}. Выберите эти папки сами.",
-   "auto_none": "Папки не найдены. Выберите их сами.",
+   "auto_ok": "Игра и три мода найдены.",
+   "auto_none": "Нашлось не всё. Выберите недостающие папки сами.",
    "choose": "Выбрать…",
    "clear": "Убрать",
    "folder_game": "Helldivers 2",
@@ -889,7 +915,11 @@
    "err_broken": "Файл мода повреждён. Распакуйте мод заново и попробуйте ещё раз: {e}",
    "missing_mod": "Вы ещё не добавили этот мод.",
    "code": "Или введите код стрелками",
-   "last_lang": "В розыгрыше должен остаться хотя бы один язык."
+   "last_lang": "В розыгрыше должен остаться хотя бы один язык.",
+   "pop_ok": "Всё готово",
+   "pop_warn": "Внимание",
+   "pop_err": "Что-то пошло не так",
+   "got_it": "Понятно"
   },
   "langs": {
    "us": "Английский",
@@ -960,9 +990,8 @@
    "setup_title": "모드가 어디에 있나요?",
    "setup_sub": "게임 폴더와 모드가 하나 이상 필요합니다. 쓰지 않는 것은 비워 두세요.",
    "auto": "자동으로 찾기",
-   "auto_ok": "준비 완료: 게임과 모드 3개를 찾았습니다.",
-   "auto_some": "찾음: {a}. 없음: {b}. 해당 폴더를 직접 선택하세요.",
-   "auto_none": "폴더를 찾지 못했습니다. 직접 선택하세요.",
+   "auto_ok": "게임과 모드 3개를 찾았습니다.",
+   "auto_none": "일부를 찾지 못했습니다. 나머지 폴더를 직접 선택하세요.",
    "choose": "선택…",
    "clear": "제거",
    "folder_game": "Helldivers 2",
@@ -982,7 +1011,11 @@
    "err_broken": "모드 파일이 손상되었습니다. 모드 압축을 다시 풀고 시도하세요: {e}",
    "missing_mod": "아직 이 모드를 추가하지 않았습니다.",
    "code": "또는 방향키로 코드를 입력하세요",
-   "last_lang": "언어를 하나 이상 남겨야 합니다."
+   "last_lang": "언어를 하나 이상 남겨야 합니다.",
+   "pop_ok": "준비 완료",
+   "pop_warn": "확인하세요",
+   "pop_err": "문제가 발생했습니다",
+   "got_it": "확인"
   },
   "langs": {
    "us": "영어",

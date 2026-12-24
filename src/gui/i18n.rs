@@ -57,7 +57,7 @@ impl Strings {
 
     pub fn with(&self, key: &str, value: &str) -> String {
         let text = self.t(key);
-        ["{n}", "{v}", "{e}", "{a}", "{b}"].iter().fold(text.to_string(), |t, k| t.replace(k, value))
+        ["{n}", "{v}", "{e}"].iter().fold(text.to_string(), |t, k| t.replace(k, value))
     }
 
     pub fn lang<'a>(&'a self, code: &'a str) -> &'a str {
@@ -111,7 +111,7 @@ mod tests {
             assert!(s.npc.keys().eq(english.npc.keys()), "{lang}");
             assert!(VOICE_LANGS.iter().all(|l| s.langs.contains_key(*l)), "{lang}");
             for (key, text) in &english.text {
-                let marks = |t: &str| ["{n}", "{v}", "{e}", "{a}", "{b}"].map(|m| t.contains(m));
+                let marks = |t: &str| ["{n}", "{v}", "{e}"].map(|m| t.contains(m));
                 assert_eq!(marks(text), marks(&s.text[key]), "{lang}/{key}");
             }
         }

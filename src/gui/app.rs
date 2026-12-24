@@ -3,7 +3,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver};
-use std::time::Instant;
 
 use eframe::egui::{self, Color32, Key};
 use hdi_core::ledger::{self, State};
@@ -28,8 +27,38 @@ pub enum Page {
 
 pub struct Notice {
     pub text: String,
-    pub color: Color32,
-    pub at: Instant,
+    pub tone: Tone,
+    /// Lo que se buscó y si apareció.
+    pub found: Vec<(&'static str, bool)>,
+    /// Ofrece abrir el juego.
+    pub play: bool,
+    /// Se muestra como ventana emergente; al cerrarla queda la línea de abajo.
+    pub open: bool,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Tone {
+    Good,
+    Warn,
+    Bad,
+}
+
+impl Tone {
+    pub fn color(self) -> Color32 {
+        match self {
+            Tone::Good => theme::GREEN,
+            Tone::Warn => theme::YELLOW,
+            Tone::Bad => theme::RED,
+        }
+    }
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Tone::Good => "pop_ok",
+            Tone::Warn => "pop_warn",
+            Tone::Bad => "pop_err",
+        }
+    }
 }
 
 pub struct Spin {
@@ -75,13 +104,15 @@ impl App {
             done: None,
         };
         if first_time {
-            app.fill_folders();
+            app.auto_find();
         }
         match KINDS.into_iter().find(|k| app.cfg.dir(*k).is_some()) {
             Some(kind) if app.cfg.game().is_some() && !first_time => app.page = Page::Voices(kind),
             _ => app.page = Page::Folders,
         }
-        app.read_state();
+        if !first_time {
+            app.read_state();
+        }
         app
     }
 
@@ -89,8 +120,9 @@ impl App {
         i18n::get(&self.cfg.ui_lang)
     }
 
-    pub fn say(&mut self, text: impl Into<String>, color: Color32) {
-        self.notice = Some(Notice { text: text.into(), color, at: Instant::now() });
+    pub fn say(&mut self, text: impl Into<String>, tone: Tone) {
+        self.notice =
+            Some(Notice { text: text.into(), tone, found: Vec::new(), play: false, open: true });
     }
 
     /// Muestra lo que está sonando ahora según la carpeta del juego.
@@ -98,7 +130,7 @@ impl App {
         self.picks.clear();
         match self.cfg.game().map(|g| ledger::state(g)) {
             Some(State::Active(picks)) => self.picks = picks,
-            Some(State::Replaced) => self.say(self.s().t("stale"), theme::YELLOW),
+            Some(State::Replaced) => self.say(self.s().t("stale"), Tone::Warn),
             _ => {}
         }
     }
@@ -132,21 +164,14 @@ impl App {
         self.cfg.save();
         self.read_state();
         let s = self.s();
-        let mut all = vec![(s.t("folder_game"), self.cfg.game().is_some())];
-        all.extend(KINDS.map(|k| (self.mod_name(k), self.cfg.dir(k).is_some())));
-        let names = |found: bool| {
-            let names: Vec<_> = all.iter().filter(|(_, ok)| *ok == found).map(|(n, _)| *n).collect();
-            names.join(", ")
+        let mut found = vec![(s.t("folder_game"), self.cfg.game().is_some())];
+        found.extend(KINDS.map(|k| (self.mod_name(k), self.cfg.dir(k).is_some())));
+        let (text, tone) = match found.iter().all(|(_, ok)| *ok) {
+            true => ("auto_ok", Tone::Good),
+            false => ("auto_none", Tone::Warn),
         };
-        let (found, missing) = (names(true), names(false));
-        if missing.is_empty() {
-            self.say(s.t("auto_ok"), theme::GREEN);
-        } else if found.is_empty() {
-            self.say(s.t("auto_none"), theme::RED);
-        } else {
-            let text = s.t("auto_some").replace("{a}", &found).replace("{b}", &missing);
-            self.say(text, theme::YELLOW);
-        }
+        let text = s.t(text).to_string();
+        self.notice = Some(Notice { text, tone, found, play: false, open: true });
     }
 
     pub fn mod_name(&self, kind: Kind) -> &'static str {
@@ -165,7 +190,7 @@ impl App {
                 self.cfg.save();
                 self.read_state();
             }
-            None => self.say(self.s().t("err_game"), theme::RED),
+            None => self.say(self.s().t("err_game"), Tone::Bad),
         }
     }
 
@@ -175,7 +200,7 @@ impl App {
         let Some(dir) = pick_folder(self.cfg.dir(kind)) else { return };
         let found = mods::find_in(&dir, 2);
         if found.is_empty() {
-            return self.say(self.s().t("err_mod"), theme::RED);
+            return self.say(self.s().t("err_mod"), Tone::Bad);
         }
         self.notice = None;
         for (k, dir) in found {
@@ -213,7 +238,7 @@ impl App {
             // que quedar al menos un idioma del juego.
             let left = all.iter().filter(|l| **l != lang && !matches!(**l, "ru" | "ko"));
             if left.filter(|l| !excluded.contains(**l)).count() == 0 {
-                return self.say(self.s().t("last_lang"), theme::YELLOW);
+                return self.say(self.s().t("last_lang"), Tone::Warn);
             }
             excluded.insert(lang.to_string());
         }
@@ -259,7 +284,7 @@ impl App {
             .collect();
         let Some(game) = self.cfg.game().cloned().filter(|_| !dirs.is_empty()) else {
             self.page = Page::Folders;
-            return self.say(self.s().t("err_none"), theme::YELLOW);
+            return self.say(self.s().t("err_none"), Tone::Warn);
         };
         if let Page::Voices(k) = self.page
             && !dirs.contains_key(&k)
@@ -304,7 +329,7 @@ impl App {
         match ledger::undo(game) {
             Ok(()) => {
                 self.picks.clear();
-                self.say(self.s().t("undone"), theme::GREEN);
+                self.say(self.s().t("undone"), Tone::Good);
             }
             Err(e) => self.explain(&e),
         }
@@ -318,7 +343,7 @@ impl App {
             Some(Problem::NothingToDraw) => s.t("err_none").to_string(),
             None => s.with("err_write", &format!("{e:#}")),
         };
-        self.say(text, theme::RED);
+        self.say(text, Tone::Bad);
     }
 
     /// Si la ficha número `i` de `kind` sigue girando; si ya frenó en este
@@ -337,7 +362,7 @@ impl App {
 
     pub fn play(&mut self) {
         if let Err(e) = open::that("steam://run/553850") {
-            self.say(e.to_string(), theme::RED);
+            self.say(e.to_string(), Tone::Bad);
         }
     }
 
@@ -357,7 +382,6 @@ impl App {
                     if let Some(s) = &mut self.spin {
                         s.landing = Some(now);
                     }
-                    self.say(self.s().t("done"), theme::GREEN);
                 }
                 Err(e) => {
                     self.spin = None;
@@ -366,15 +390,21 @@ impl App {
             }
         }
         if let Some(Spin { landing, .. }) = &self.spin {
+            // el aviso espera a que frene la última ficha para no taparlas
             if landing.is_some_and(|t| now - t > 11.0 * LAND_STEP + 1.0) {
                 self.spin = None;
+                self.say(self.s().t("done"), Tone::Good);
+                if let Some(n) = &mut self.notice {
+                    n.play = cfg!(windows);
+                }
             }
             ctx.request_repaint();
         }
     }
 
     fn read_code(&mut self, ctx: &egui::Context) {
-        if self.busy() || !self.ready(None) || egui::Popup::is_any_open(ctx) {
+        let popup = self.notice.as_ref().is_some_and(|n| n.open);
+        if popup || self.busy() || !self.ready(None) || egui::Popup::is_any_open(ctx) {
             return;
         }
         let pressed: Vec<Key> = ctx.input(|i| {

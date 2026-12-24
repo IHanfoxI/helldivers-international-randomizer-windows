@@ -7,7 +7,7 @@ use eframe::egui::{
 };
 use hdi_core::{draw, mods, Kind, VoiceMode, KINDS};
 
-use super::app::{App, Notice, Page, Reel, CODE};
+use super::app::{App, Page, Reel, CODE};
 use super::i18n::{self, UI_LANGS, VOICE_LANGS};
 use super::theme::{self, display, fit, text, BLUE, DEEP, LINE, MUTED, NAVY, WHITE, YELLOW};
 
@@ -191,6 +191,76 @@ impl App {
                 self.deck(ui, deck, kind);
             }
         }
+        self.popup(ui);
+    }
+
+    /// El aviso como ventana emergente, para que nadie se lo pierda. Se cierra
+    /// con el botón, Enter, Esc o un clic afuera.
+    fn popup(&mut self, ui: &mut Ui) {
+        const PAD: f32 = 28.0;
+        const ROW: f32 = 32.0;
+        let s = self.s();
+        let Some(n) = self.notice.as_mut().filter(|n| n.open) else { return };
+        let color = n.tone.color();
+        let width = 480.0;
+        let body = ui.painter().layout(n.text.clone(), text(18.0), WHITE, width - PAD * 2.0);
+        let list = n.found.len() as f32 * ROW + if n.found.is_empty() { 0.0 } else { 14.0 };
+        let size = vec2(width, 84.0 + list + body.size().y + 26.0 + 48.0 + PAD);
+
+        let modal = egui::Modal::new(egui::Id::unique("notice"))
+            .backdrop_color(Color32::from_black_alpha(170))
+            .frame(egui::Frame::NONE);
+        let shown = modal.show(ui.ctx(), |ui| {
+            let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
+            let p = ui.painter();
+            theme::shadow(p, rect, 10, 40, 200);
+            theme::plate(p, rect, 20.0, NAVY, DEEP, Stroke::new(1.5, color));
+            let head = Rect::from_min_size(rect.min + vec2(PAD, 28.0), vec2(8.0, 34.0));
+            p.rect_filled(head, 0.0, color);
+            let title = s.t(n.tone.title()).to_uppercase();
+            fit(p, head.right_center() + vec2(14.0, 0.0), Align2::LEFT_CENTER, &title, display(38.0),
+                color, width - PAD * 2.0 - 22.0);
+
+            let mut y = rect.top() + 84.0;
+            for (name, ok) in &n.found {
+                let c = pos2(rect.left() + PAD + 10.0, y + ROW / 2.0);
+                let (ink, line) = if *ok { (theme::GREEN, WHITE) } else { (theme::RED, MUTED) };
+                let stroke = Stroke::new(3.0, ink);
+                if *ok {
+                    let tick = [vec2(-7.0, 0.0), vec2(-2.0, 5.0), vec2(7.0, -6.0)];
+                    p.add(Shape::line(tick.map(|v| c + v).into(), stroke));
+                } else {
+                    p.line_segment([c - vec2(5.0, 5.0), c + vec2(5.0, 5.0)], stroke);
+                    p.line_segment([c + vec2(-5.0, 5.0), c + vec2(5.0, -5.0)], stroke);
+                }
+                fit(p, c + vec2(24.0, 0.0), Align2::LEFT_CENTER, name, text(18.0), line,
+                    width - PAD * 2.0 - 34.0);
+                y += ROW;
+            }
+            y = rect.top() + 84.0 + list;
+            p.galley(pos2(rect.left() + PAD, y), body.clone(), WHITE);
+
+            let foot = Rect::from_min_max(
+                pos2(rect.left() + PAD, rect.bottom() - PAD - 48.0),
+                pos2(rect.right() - PAD, rect.bottom() - PAD),
+            );
+            let half = (foot.width() - 12.0) / 2.0;
+            let play = n.play && button(ui, foot.with_max_x(foot.left() + half), s.t("play"),
+                quiet(), true).clicked();
+            let ok = button(ui, foot.with_min_x(foot.right() - half), &s.t("got_it").to_uppercase(),
+                loud(24.0), true);
+            if ui.memory(|m| m.focused().is_none()) {
+                ok.request_focus();
+            }
+            (play, ok.clicked())
+        });
+        let (play, ok) = shown.inner;
+        if play || ok || shown.should_close() {
+            n.open = false;
+        }
+        if play {
+            self.play();
+        }
     }
 
     fn header(&mut self, ui: &mut Ui, rect: Rect) {
@@ -252,7 +322,7 @@ impl App {
         let c = rect.left_center();
         let p = ui.painter();
         if let Some(n) = &self.notice {
-            p.rect_filled(Rect::from_center_size(c + vec2(5.0, 0.0), vec2(10.0, 18.0)), 0.0, n.color);
+            p.rect_filled(Rect::from_center_size(c + vec2(5.0, 0.0), vec2(10.0, 18.0)), 0.0, n.tone.color());
             fit(p, c + vec2(20.0, 0.0), Align2::LEFT_CENTER, &n.text, text(17.0), WHITE, rect.width() - 20.0);
         } else {
             fit(p, c, Align2::LEFT_CENTER, self.s().t("redeploy"), text(15.0), MUTED, rect.width());
@@ -603,14 +673,8 @@ impl App {
         let p = ui.painter();
         fit(p, body.left_top() + vec2(0.0, 26.0), Align2::LEFT_CENTER, &s.t("setup_title").to_uppercase(),
             display(46.0), WHITE, body.width() - 260.0);
-        let line = Rect::from_min_size(body.left_top() + vec2(0.0, 52.0), vec2(body.width(), 34.0));
-        match &self.notice {
-            Some(n) => notice_plate(ui, line, n),
-            None => {
-                fit(p, line.left_center(), Align2::LEFT_CENTER, s.t("setup_sub"), text(17.0), MUTED,
-                    body.width());
-            }
-        }
+        fit(p, body.left_top() + vec2(0.0, 68.0), Align2::LEFT_CENTER, s.t("setup_sub"), text(17.0),
+            MUTED, body.width());
         let auto = Rect::from_min_size(pos2(body.right() - 240.0, body.top() + 6.0), vec2(240.0, 40.0));
         if button(ui, auto, s.t("auto"), quiet(), true).clicked() {
             self.auto_find();
@@ -686,22 +750,6 @@ impl App {
             }
         }
     }
-}
-
-/// El resultado de la última acción, junto al botón que la causó. Parte en
-/// blanco y toma su color, para que se note aunque el texto sea el mismo.
-fn notice_plate(ui: &Ui, rect: Rect, n: &Notice) {
-    const FLASH: f32 = 0.6;
-    let left = 1.0 - n.at.elapsed().as_secs_f32() / FLASH;
-    if left > 0.0 {
-        ui.ctx().request_repaint();
-    }
-    let color = n.color.lerp_to_gamma(WHITE, left.max(0.0));
-    let p = ui.painter();
-    theme::shadow(p, rect, 3, 10, 120);
-    theme::plate(p, rect, 10.0, color, color, Stroke::NONE);
-    fit(p, rect.left_center() + vec2(18.0, 0.0), Align2::LEFT_CENTER, &n.text, text(17.0), DEEP,
-        rect.width() - 36.0);
 }
 
 /// Las ranuras que trae el mod, en el orden pedido; las que no conozcamos (un
