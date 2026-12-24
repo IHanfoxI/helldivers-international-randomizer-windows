@@ -9,6 +9,8 @@ EN
    https://www.nexusmods.com/helldivers2/mods/14183
 If "Choose..." does not open a folder window, install zenity or the
 xdg-desktop-portal package for your desktop.
+If the window never appears, look at randomizer_crash.log next to the program;
+on minimal systems you may need to install libxkbcommon-x11.
 
 ES
 1. Descomprime este zip en una carpeta tuya (ahí se guardan tus opciones).
@@ -19,3 +21,5 @@ ES
    https://www.nexusmods.com/helldivers2/mods/14183
 Si "Elegir..." no abre una ventana de carpetas, instala zenity o el paquete
 xdg-desktop-portal de tu escritorio.
+Si la ventana no aparece, mira randomizer_crash.log al lado del programa; en
+sistemas mínimos puede faltar instalar libxkbcommon-x11.
