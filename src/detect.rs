@@ -74,12 +74,13 @@ pub fn find_game() -> Option<PathBuf> {
 /// programa, y Descargas.
 fn mod_roots() -> Vec<PathBuf> {
     let mut roots = Vec::new();
-    let config = if cfg!(windows) {
-        std::env::var_os("APPDATA").map(PathBuf::from)
+    // Según la instalación, Arsenal guarda en Local o en Roaming.
+    let configs: Vec<PathBuf> = if cfg!(windows) {
+        ["LOCALAPPDATA", "APPDATA"].iter().filter_map(std::env::var_os).map(PathBuf::from).collect()
     } else {
-        home().map(|h| h.join(".config"))
+        home().map(|h| h.join(".config")).into_iter().collect()
     };
-    roots.extend(config.map(|c| c.join("hd2arsenal").join("mods")));
+    roots.extend(configs.iter().map(|c| c.join("hd2arsenal").join("mods")));
     roots.extend(std::env::current_exe().ok().and_then(|e| Some(e.parent()?.to_path_buf())));
     roots.extend(home().map(|h| h.join("Downloads")));
     roots
