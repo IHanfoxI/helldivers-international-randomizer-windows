@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/banner.png" alt="Helldivers International" width="900"></p>
 <h1 align="center">Helldivers International Randomizer</h1>
 <p align="center"><em>헬다이버 음성 슬롯마다 음성 종류와 언어를 무작위로 선택합니다. Helldivers International 모드와 함께 사용하는 도구입니다.</em></p>
-<p align="center"><a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/latest/download/HelldiversInternational-Randomizer.exe"><img src="https://img.shields.io/badge/Download-Windows%20EXE-20804a?style=for-the-badge&logo=windows" alt="Download EXE"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/latest/download/HelldiversInternational-Randomizer-Linux.zip"><img src="https://img.shields.io/badge/Download-Linux%20ZIP-20804a?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux ZIP"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/actions"><img src="https://img.shields.io/github/actions/workflow/status/IHanfoxI/helldivers-international-randomizer-windows/build-randomizer.yml?branch=main&style=for-the-badge&logo=githubactions&label=Build" alt="Build status"></a></p>
+<p align="center"><a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/latest/download/HelldiversInternational-Randomizer.exe"><img src="https://img.shields.io/badge/Download-Windows%20EXE-20804a?style=for-the-badge&logo=windows" alt="Download EXE"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/download/v2.1.0/HelldiversInternational-Randomizer-Linux-2.1.0.zip"><img src="https://img.shields.io/badge/Download-Linux%20ZIP-20804a?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux ZIP"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/actions"><img src="https://img.shields.io/github/actions/workflow/status/IHanfoxI/helldivers-international-randomizer-windows/build-randomizer.yml?branch=main&style=for-the-badge&logo=githubactions&label=Build" alt="Build status"></a></p>
 
 | [English](README.md) | [Español · ES](README.es.md) | [Español LATAM · MS](README.ms.md) | [日本語 · JP](README.jp.md) | [Deutsch · DE](README.de.md) | [Français · FR](README.fr.md) | [Italiano · IT](README.it.md) | [Português · BP](README.bp.md) | [简体中文 · CN](README.cn.md) | [Русский · RU](README.ru.md) | [한국어 · KO](README.ko.md) |
 
@@ -21,8 +21,10 @@
 
 - 헬다이버, 승무원, 항공기, SEAF 역할마다 카드가 있고, 배정된 언어의 국기가 표시됩니다.
 - 게임과 모드를 자동으로 찾고, 찾은 것과 빠진 것을 알려 줍니다.
-- 국기를 클릭하면 해당 언어를 추첨에서 뺄 수 있습니다.
+- 국기를 클릭하면 해당 언어를 추첨에서 뺄 수 있습니다. Helldivers, 함선 및 항공, 임무는 각각 별도의 목록을 사용합니다.
 - 마음에 드는 목소리는 **유지**를 누르면 다음 추첨에서도 그대로 유지됩니다.
+- 원하는 언어가 있나요? 카드의 언어 메뉴에서 직접 선택하세요. 무작위로 섞어도 유지됩니다.
+- **무작위 (혼합)**: 그 목소리는 대사마다 언어가 바뀝니다. 직접 선택하거나 추첨에 포함할 수 있습니다. 모드에 포함된 목소리에만 표시됩니다.
 - **무작위 목소리 제거**를 누르면 모드 관리자의 설정으로 돌아갑니다.
 - 방향키로 스트라타젬 코드를 입력해 랜덤화할 수도 있습니다.
 - 11개 언어 인터페이스.
@@ -34,7 +36,7 @@
 
 ## 🚀 설치 및 사용
 
-1. 위 버튼에서 **HelldiversInternational-Randomizer.exe**를 다운로드합니다. Linux에서는 **HelldiversInternational-Randomizer-Linux.zip**을 다운로드해 본인 폴더에 압축을 풉니다.
+1. 위 버튼에서 **HelldiversInternational-Randomizer.exe**를 다운로드합니다. Linux에서는 **HelldiversInternational-Randomizer-Linux-2.1.0.zip**을 다운로드해 본인 폴더에 압축을 풉니다.
 2. 앱을 열면 게임과 모드를 자동으로 찾습니다. 빠진 것이 있으면 **폴더**에서 **자동으로 찾기**를 누르거나 직접 폴더를 선택하세요.
 3. 추첨할 언어를 고르고 **모두 무작위**를 누릅니다. 각 섹션에서 해당 모드만 랜덤화하거나, 캐릭터의 **유지**를 눌러 목소리를 유지할 수 있습니다.
 4. 게임을 실행합니다. 원래 설정으로 돌아가려면 **무작위 목소리 제거**를 사용하세요.
@@ -45,8 +47,8 @@ Arsenal에서 메인 모드를 다시 배포하거나 업데이트했다면 Rand
 
 이 앱은 Rust로 작성되었으며 GitHub Actions가 이 저장소에서 빌드합니다. 게임 오디오는 포함되지 않으며, 설치된 모드를 읽고 patch 파일을 씁니다.
 
-**SHA-256 (Windows):** 89B21B8C1AF11BB852C4F2AAE0B0FCF4B7E1276D49038C1207206E71C98A822F
+**SHA-256 (Windows):** BA077CB81EE4C2A259141B451953990EC4BE50C011922684D8735A090F5736D4
 
-**SHA-256 (Linux):** 9703863DF575C1559E9F91F6DCF50586ED280FF5B763D775351BEFC29D72A90F
+**SHA-256 (Linux):** DABDD9B3B388DD8CF60CF125ADC67711C47D0E7711256E99A4F9417978A4BEC2
 
 [소스 코드](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/tree/main/src) · [빌드 workflow](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml)
