@@ -132,13 +132,25 @@ pub fn state(game_dir: &Path) -> State {
     if ledger.files.iter().any(|(n, was)| stamp(&game_dir.join(n)) != Some(*was)) {
         return State::Replaced;
     }
-    State::Active(
-        KINDS
-            .into_iter()
-            .filter_map(|k| {
-                let paths = ledger.parts.get(k.key())?;
-                Some((k, paths.iter().filter_map(|p| Pick::from_path(k, p)).collect()))
-            })
-            .collect(),
-    )
+    State::Active(picks_of(&ledger))
+}
+
+/// Lo último que se eligió, siga puesto en el juego o no.
+pub fn picks(game_dir: &Path) -> BTreeMap<Kind, Picks> {
+    picks_of(&load(game_dir))
+}
+
+/// De qué patches de `kind` salió lo último que se escribió.
+pub(crate) fn parts(game_dir: &Path, kind: Kind) -> Vec<PathBuf> {
+    load(game_dir).parts.remove(kind.key()).unwrap_or_default()
+}
+
+fn picks_of(ledger: &Ledger) -> BTreeMap<Kind, Picks> {
+    KINDS
+        .into_iter()
+        .filter_map(|k| {
+            let paths = ledger.parts.get(k.key())?;
+            Some((k, paths.iter().filter_map(|p| Pick::from_path(k, p)).collect()))
+        })
+        .collect()
 }

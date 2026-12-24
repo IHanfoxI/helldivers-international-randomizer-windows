@@ -110,12 +110,8 @@ fn dropdown(
     let face = key_face(ui, rect, &r, &quiet(), true);
     let p = ui.painter();
     let mut x = face.left() + 14.0;
-    let flag = |p: &egui::Painter, tex: &egui::TextureHandle, x: f32, y: f32| {
-        let f = Rect::from_center_size(pos2(x + 13.0, y), vec2(26.0, 18.0));
-        p.image(tex.id(), f, theme::cover_uv(tex, f), Color32::WHITE);
-    };
     if let Some(tex) = options[current].1 {
-        flag(p, tex, x, face.center().y);
+        small_flag(p, tex, x, face.center().y);
         x += 36.0;
     }
     let room = face.right() - 34.0 - x;
@@ -125,19 +121,37 @@ fn dropdown(
     let tick = vec![c + vec2(-5.0, -2.5 * up), c + vec2(0.0, 2.5 * up), c + vec2(5.0, -2.5 * up)];
     p.add(Shape::line(tick, Stroke::new(2.0, YELLOW)));
 
+    menu(r, tip, options, Some(current))
+}
+
+/// Banderita de una opción.
+fn small_flag(p: &egui::Painter, tex: &egui::TextureHandle, x: f32, y: f32) {
+    let f = Rect::from_center_size(pos2(x + 13.0, y), vec2(26.0, 18.0));
+    p.image(tex.id(), f, theme::cover_uv(tex, f), Color32::WHITE);
+}
+
+/// La lista que se abre al hacer clic en `r`.
+fn menu(
+    r: Response,
+    tip: &str,
+    options: &[(&str, Option<&egui::TextureHandle>)],
+    current: Option<usize>,
+) -> Option<usize> {
+    let open = egui::Popup::is_id_open(&r.ctx, egui::Popup::default_response_id(&r));
+    let wide = r.rect.width();
     let mut chosen = None;
     let r = r.on_hover_cursor(egui::CursorIcon::PointingHand);
-    egui::Popup::menu(&r).width(rect.width()).gap(4.0).show(|ui| {
+    egui::Popup::menu(&r).width(wide).gap(4.0).show(|ui| {
         ui.spacing_mut().item_spacing.y = 2.0;
         for (i, (label, tex)) in options.iter().enumerate() {
-            let size = vec2(ui.available_width().max(rect.width() - 16.0), 32.0);
+            let size = vec2(ui.available_width().max(wide - 16.0), 32.0);
             let (row, o) = ui.allocate_exact_size(size, Sense::click());
             o.widget_info(|| {
-                egui::WidgetInfo::selected(egui::Role::ListBoxOption, true, i == current, *label)
+                egui::WidgetInfo::selected(egui::Role::ListBoxOption, true, Some(i) == current, *label)
             });
             let hot = o.hovered() || o.has_focus();
             let p = ui.painter();
-            let ink = if i == current {
+            let ink = if Some(i) == current {
                 p.rect_filled(row, 0.0, YELLOW);
                 DEEP
             } else {
@@ -148,7 +162,7 @@ fn dropdown(
             };
             let mut x = row.left() + 10.0;
             if let Some(tex) = tex {
-                flag(p, tex, x, row.center().y);
+                small_flag(p, tex, x, row.center().y);
                 x += 36.0;
             }
             let room = row.right() - 8.0 - x;
@@ -161,7 +175,7 @@ fn dropdown(
     if !open {
         r.on_hover_text(tip);
     }
-    chosen.filter(|c| *c != current)
+    chosen.filter(|c| Some(*c) != current)
 }
 
 impl App {
@@ -456,10 +470,15 @@ impl App {
             None => s.t("not_drawn"),
         };
         let lang_ink = if pick.is_some() && !spinning { YELLOW } else { MUTED };
+        let current = pick.as_ref().filter(|_| !spinning).map(|p| p.lang.as_str());
+        let lang_row = if big {
+            Rect::from_min_size(pos2(x, foot_rect.top() + 36.0), vec2(w, 38.0))
+        } else {
+            Rect::from_min_size(pos2(x, foot_rect.bottom() - 32.0), vec2(w, 28.0))
+        };
+        self.lang_menu(ui, lang_row, (kind, slot), lang, lang_ink, current);
         if big {
             fit(&p, pos2(x, foot_rect.top() + 12.0), Align2::LEFT_TOP, &who, text(17.0), WHITE, w);
-            fit(&p, pos2(x, foot_rect.top() + 54.0), Align2::LEFT_CENTER, &lang.to_uppercase(),
-                display(34.0), lang_ink, w);
             if let Some(voice) = pick.as_ref().and_then(|p| p.voice.as_ref()).filter(|_| !spinning) {
                 let line = s.with("sounds_like", &s.voice(voice));
                 fit(&p, pos2(x, foot_rect.top() + 76.0), Align2::LEFT_TOP, &line, text(16.0), MUTED, w);
@@ -468,8 +487,6 @@ impl App {
             self.mode_menu(ui, row, slot);
         } else {
             fit(&p, pos2(x, foot_rect.top() + 9.0), Align2::LEFT_TOP, &who, text(16.0), WHITE, w);
-            fit(&p, pos2(x, foot_rect.bottom() - 17.0), Align2::LEFT_CENTER, &lang.to_uppercase(),
-                display(23.0), lang_ink, w);
         }
         if pick.is_some() && !spinning {
             let label = s.t(if kept { "kept" } else { "keep" });
@@ -499,6 +516,48 @@ impl App {
         let (width, color) = if kept { (3.0, YELLOW) } else { (1.0, LINE) };
         let edge = theme::plate_points(rect.shrink(width / 2.0), cut);
         p.add(Shape::closed_line(edge, Stroke::new(width, color)));
+    }
+
+    /// El idioma de la ficha, que al hacer clic deja elegir otro.
+    fn lang_menu(
+        &mut self,
+        ui: &mut Ui,
+        rect: Rect,
+        (kind, slot): (Kind, &str),
+        label: &str,
+        ink: Color32,
+        current: Option<&str>,
+    ) {
+        let s = self.s();
+        let enabled = !self.busy() && self.ready(Some(kind));
+        let sense = if enabled { Sense::click() } else { Sense::hover() };
+        let r = ui.interact(rect, ui.scope_id().with(("lang", kind.key(), slot)), sense);
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, enabled, label));
+        let p = ui.painter();
+        let hot = enabled && (r.hovered() || r.has_focus());
+        let fill = if hot { BLUE } else { alpha(BLUE, 70) };
+        theme::plate(p, rect, 6.0, fill, fill, Stroke::new(1.0, if hot { WHITE } else { alpha(LINE, 130) }));
+        let c = rect.right_center() - vec2(14.0, 0.0);
+        let size = if kind == Kind::Helldiver { 32.0 } else { 22.0 };
+        fit(p, rect.left_center() + vec2(8.0, 0.0), Align2::LEFT_CENTER, &label.to_uppercase(),
+            display(size), ink, rect.width() - 34.0);
+        if !enabled {
+            return;
+        }
+        let tick = [vec2(-5.0, -2.5), vec2(0.0, 2.5), vec2(5.0, -2.5)].map(|v| c + v);
+        p.add(Shape::line(tick.into(), Stroke::new(2.0, YELLOW)));
+        if !hot && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&r)) {
+            return;
+        }
+        let mut langs = self.langs(kind);
+        if self.cfg.dir(kind).is_some_and(|d| mods::has_random(d, slot)) {
+            langs.insert(0, mods::RANDOM);
+        }
+        let options: Vec<_> = langs.iter().map(|l| (s.lang(l), self.art.flag(l))).collect();
+        let at = langs.iter().position(|l| Some(*l) == current);
+        if let Some(i) = menu(r, s.t("lang_tip"), &options, at) {
+            self.choose_lang(ui.ctx(), kind, slot, langs[i]);
+        }
     }
 
     fn mode_menu(&mut self, ui: &mut Ui, rect: Rect, slot: &str) {
@@ -531,10 +590,12 @@ impl App {
 
         // idiomas
         let p = ui.painter().clone();
-        let title = p.text(left.left_top(), Align2::LEFT_TOP, s.t("langs_title"), text(18.0), WHITE);
+        // cada mod tiene su propia lista
+        let title = format!("{} · {}", s.t("langs_title"), s.tab(kind));
+        let title = p.text(left.left_top(), Align2::LEFT_TOP, title, text(18.0), WHITE);
         fit(&p, pos2(title.right() + 14.0, title.center().y), Align2::LEFT_CENTER,
             s.t("langs_hint"), text(15.0), MUTED, left.right() - title.right() - 14.0);
-        let langs = self.langs();
+        let langs = self.langs(kind);
         let gap = 8.0;
         let w = ((left.width() - gap * (langs.len() - 1) as f32) / langs.len() as f32).min(72.0);
         for (i, lang) in langs.iter().enumerate() {
@@ -542,8 +603,8 @@ impl App {
                 left.min + vec2(i as f32 * (w + gap), 32.0),
                 vec2(w, w * 0.72),
             );
-            if self.flag_toggle(ui, r, lang) {
-                self.toggle_lang(lang, &langs);
+            if self.flag_toggle(ui, r, kind, lang) {
+                self.toggle_lang(kind, lang, &langs);
             }
         }
 
@@ -567,9 +628,9 @@ impl App {
         self.launch(ui, right, kind);
     }
 
-    fn flag_toggle(&self, ui: &mut Ui, r: Rect, lang: &str) -> bool {
+    fn flag_toggle(&self, ui: &mut Ui, r: Rect, kind: Kind, lang: &str) -> bool {
         let s = self.s();
-        let on = !self.cfg.excluded_langs.contains(lang);
+        let on = !self.cfg.is_excluded(kind, lang);
         let resp = ui
             .interact(r, ui.scope_id().with(("flag", lang)), Sense::click())
             .on_hover_cursor(egui::CursorIcon::PointingHand)

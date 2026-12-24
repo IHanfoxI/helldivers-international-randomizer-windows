@@ -4,11 +4,11 @@
 //! randomizer-cli --game RUTA --undo
 //! randomizer-cli --merge SALIDA patch_0 [patch_0...]   (solo juntar patches)
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use anyhow::{bail, Context, Result};
-use hdi_core::{detect, ledger, mods, patch, randomize, Options};
+use hdi_core::{detect, ledger, mods, patch, randomize, Options, KINDS};
 
 fn main() -> Result<()> {
     let mut args = std::env::args().skip(1);
@@ -29,7 +29,10 @@ fn main() -> Result<()> {
                 }
                 dirs.extend(found);
             }
-            "--exclude" => opts.excluded = value()?.split(',').map(String::from).collect(),
+            "--exclude" => {
+                let langs: BTreeSet<String> = value()?.split(',').map(String::from).collect();
+                opts.excluded = KINDS.map(|k| (k, langs.clone())).into();
+            }
             "--seed" => rng = fastrand::Rng::with_seed(value()?.parse()?),
             "--undo" => undo = true,
             "--merge" => {

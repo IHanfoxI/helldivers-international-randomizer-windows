@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use hdi_core::ledger::{self, State};
 use hdi_core::mods::{self, patch0};
-use hdi_core::{draw, randomize, Kind, Options, Pick, VoiceMode};
+use hdi_core::{draw, randomize, set_voice, Kind, Options, Pick, VoiceMode};
 
 const LANGS: [&str; 9] = ["bp", "cn", "de", "es", "fr", "it", "jp", "ms", "us"];
 const STREAM: u64 = 5785811756662211598;
@@ -161,7 +161,7 @@ fn draw_respects_the_options() {
     let mut rng = fastrand::Rng::with_seed(5);
     let kept = Pick { voice: Some("female1".into()), lang: "jp".into() };
     let opts = Options {
-        excluded: ["cn", "us"].map(String::from).into(),
+        excluded: [(Kind::Helldiver, ["cn", "us"].map(String::from).into())].into(),
         modes: [("purist".into(), VoiceMode::Own), ("female1".into(), VoiceMode::Gender)].into(),
         balance: true,
         avoid_repeat: true,
@@ -184,13 +184,71 @@ fn draw_respects_the_options() {
 fn more_slots_than_languages_spreads_them_evenly() {
     let s = setup();
     let opts = Options {
-        excluded: LANGS[2..].iter().map(|l| l.to_string()).collect(),
+        excluded: [(Kind::Helldiver, LANGS[2..].iter().map(|l| l.to_string()).collect())].into(),
         avoid_repeat: true,
         ..Default::default()
     };
     let mut rng = fastrand::Rng::with_seed(6);
     let p = draw::draw(Kind::Helldiver, &s.dirs[&Kind::Helldiver], &opts, &mut rng).unwrap();
     assert_eq!(p.values().filter(|p| p.lang == "bp").count(), 2);
+}
+
+#[test]
+fn each_mod_has_its_own_languages() {
+    let s = setup();
+    for slot in draw::VOICES {
+        for voice in draw::VOICES {
+            for lang in ["ru", "ko"] {
+                let dir = s.dirs[&Kind::Helldiver].join(slot).join(voice).join(lang);
+                write_patch(&dir, &[(1, lang.as_bytes())]);
+            }
+        }
+    }
+    // solo los doblajes de fans para los Helldivers; la nave sigue con todos
+    let opts = Options {
+        excluded: [(Kind::Helldiver, LANGS.map(String::from).into())].into(),
+        avoid_repeat: true,
+        ..Default::default()
+    };
+    let picks = randomize(&s.game, &s.dirs, &opts, &mut fastrand::Rng::with_seed(7)).unwrap();
+    let count = |l: &str| picks[&Kind::Helldiver].values().filter(|p| p.lang == l).count();
+    assert_eq!((count("ru"), count("ko")), (2, 2));
+    assert_eq!(picks[&Kind::Ship].len(), 3);
+    assert!(picks[&Kind::Ship].values().all(|p| LANGS.contains(&p.lang.as_str())));
+}
+
+#[test]
+fn choosing_one_voice_leaves_the_others_alone() {
+    let s = setup();
+    let ship = &s.dirs[&Kind::Ship];
+    let jp = Pick { voice: None, lang: "jp".into() };
+    // sin sorteo previo: solo cambia esa
+    let now = set_voice(&s.game, Kind::Ship, ship, "eagle", &jp).unwrap();
+    assert_eq!(now, [(Kind::Ship, [("eagle".to_string(), jp.clone())].into())].into());
+    assert_eq!(read_patch(&s.game.join(patch0())).len(), 1);
+
+    let rng = &mut fastrand::Rng::with_seed(8);
+    let mut want = randomize(&s.game, &s.dirs, &Options::default(), rng).unwrap();
+    let other = if want[&Kind::Ship]["eagle"].lang == "jp" { "de" } else { "jp" };
+    let pick = Pick { voice: None, lang: other.into() };
+    want.get_mut(&Kind::Ship).unwrap().insert("eagle".into(), pick.clone());
+    assert_eq!(set_voice(&s.game, Kind::Ship, ship, "eagle", &pick).unwrap(), want);
+    assert_eq!(patches(&s.game).len(), 2);
+    assert_eq!(read_patch(&s.game.join(patch0()))[&200], other.as_bytes());
+
+    // la mezcla por línea se puede elegir a mano, pero nunca sale sorteada
+    write_patch(&ship.join("eagle").join("random"), &[(200, b"mezcla")]);
+    assert!(mods::has_random(ship, "eagle") && !mods::has_random(ship, "pelican"));
+    assert!(!mods::npc_slots(ship)["eagle"].iter().any(|l| l == "random"));
+    let mix = Pick { voice: None, lang: "random".into() };
+    want.get_mut(&Kind::Ship).unwrap().insert("eagle".into(), mix.clone());
+    assert_eq!(set_voice(&s.game, Kind::Ship, ship, "eagle", &mix).unwrap(), want);
+    assert_eq!(read_patch(&s.game.join(patch0()))[&200], b"mezcla");
+
+    // un idioma que el mod no trae no rompe lo que había
+    let ru = Pick { voice: None, lang: "ru".into() };
+    assert!(set_voice(&s.game, Kind::Ship, ship, "eagle", &ru).is_err());
+    assert_eq!(ledger::picks(&s.game), want);
 }
 
 #[test]

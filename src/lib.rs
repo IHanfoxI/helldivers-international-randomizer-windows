@@ -60,3 +60,23 @@ pub fn randomize(
     ledger::write(game_dir, parts)?;
     Ok(results)
 }
+
+/// Pone en una ranura la voz elegida a mano, sin mover ninguna otra. Devuelve
+/// todo lo que queda sonando.
+pub fn set_voice(
+    game_dir: &Path,
+    kind: Kind,
+    dir: &Path,
+    slot: &str,
+    pick: &Pick,
+) -> Result<BTreeMap<Kind, Picks>> {
+    let path = pick.path(dir, slot);
+    if !path.is_file() {
+        return Err(Problem::BrokenMod(path).into());
+    }
+    let mut paths = ledger::parts(game_dir, kind);
+    paths.retain(|p| p.is_file() && Pick::from_path(kind, p).is_some_and(|(s, _)| s != slot));
+    paths.push(path);
+    ledger::write(game_dir, [(kind, paths)].into())?;
+    Ok(ledger::picks(game_dir))
+}

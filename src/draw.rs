@@ -27,7 +27,7 @@ pub enum VoiceMode {
 }
 
 impl VoiceMode {
-    fn candidates(self, slot: &str) -> Vec<&'static str> {
+    pub fn candidates(self, slot: &str) -> Vec<&'static str> {
         VOICES
             .into_iter()
             .filter(|v| match self {
@@ -66,7 +66,8 @@ impl Pick {
 
 #[derive(Clone, Debug, Default)]
 pub struct Options {
-    pub excluded: BTreeSet<String>,
+    /// Idiomas fuera del sorteo, por mod: no todos traen los mismos.
+    pub excluded: BTreeMap<Kind, BTreeSet<String>>,
     pub modes: BTreeMap<String, VoiceMode>,
     /// Que siempre suenen dos voces de hombre y dos de mujer.
     pub balance: bool,
@@ -98,8 +99,9 @@ pub fn draw(kind: Kind, dir: &Path, opts: &Options, rng: &mut fastrand::Rng) -> 
     } else {
         pools = mods::npc_slots(dir);
     }
+    let excluded = opts.excluded.get(&kind);
     pools.retain(|slot, langs| {
-        langs.retain(|l| !opts.excluded.contains(l));
+        langs.retain(|l| !excluded.is_some_and(|e| e.contains(l)));
         !kept.contains_key(slot) && !langs.is_empty()
     });
 

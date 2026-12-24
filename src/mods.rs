@@ -69,12 +69,21 @@ fn subdirs(dir: &Path) -> Vec<String> {
     names
 }
 
-/// Idiomas con patch dentro de `dir`. "random" es la mezcla por línea de
-/// Mission: queda fuera, acá el idioma lo sortea el Randomizer.
+/// La voz que cambia de idioma en cada línea: la mezcla viene hecha en el mod,
+/// en los personajes que la tienen.
+pub const RANDOM: &str = "random";
+
+/// Si `slot` (de Ship & Air o Mission) trae esa mezcla.
+pub fn has_random(dir: &Path, slot: &str) -> bool {
+    dir.join(slot).join(RANDOM).join(patch0()).is_file()
+}
+
+/// Idiomas con patch dentro de `dir`. La mezcla queda fuera del sorteo: solo
+/// se elige a mano.
 pub fn langs_in(dir: &Path) -> Vec<String> {
     subdirs(dir)
         .into_iter()
-        .filter(|l| l != "random" && dir.join(l).join(patch0()).is_file())
+        .filter(|l| l != RANDOM && dir.join(l).join(patch0()).is_file())
         .collect()
 }
 
