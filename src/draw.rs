@@ -72,6 +72,8 @@ pub struct Options {
     /// Que siempre suenen dos voces de hombre y dos de mujer.
     pub balance: bool,
     pub avoid_repeat: bool,
+    /// Que la mezcla del mod entre al sorteo, como un idioma más.
+    pub mix: bool,
     /// Ranuras que el jugador decidió conservar.
     pub kept: BTreeMap<Kind, Picks>,
 }
@@ -98,6 +100,11 @@ pub fn draw(kind: Kind, dir: &Path, opts: &Options, rng: &mut fastrand::Rng) -> 
         }
     } else {
         pools = mods::npc_slots(dir);
+        for (slot, langs) in &mut pools {
+            if opts.mix && mods::has_random(dir, slot) {
+                langs.push(mods::RANDOM.to_string());
+            }
+        }
     }
     let excluded = opts.excluded.get(&kind);
     pools.retain(|slot, langs| {

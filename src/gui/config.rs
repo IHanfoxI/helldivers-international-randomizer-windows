@@ -23,6 +23,7 @@ pub struct Config {
     pub slot_modes: BTreeMap<String, VoiceMode>,
     pub balance_genders: bool,
     pub avoid_repeat_langs: bool,
+    pub include_random: bool,
     /// Ranuras conservadas, como "helldiver/male1".
     pub kept: BTreeSet<String>,
 }

@@ -1,6 +1,6 @@
 //! Versión de consola, para probar o automatizar.
 //!
-//! randomizer-cli --game RUTA --mod RUTA [--mod RUTA...] [--exclude jp,cn] [--seed N]
+//! randomizer-cli --game RUTA --mod RUTA [--mod RUTA...] [--exclude jp,cn] [--mix] [--seed N]
 //! randomizer-cli --game RUTA --undo
 //! randomizer-cli --merge SALIDA patch_0 [patch_0...]   (solo juntar patches)
 
@@ -34,6 +34,7 @@ fn main() -> Result<()> {
                 opts.excluded = KINDS.map(|k| (k, langs.clone())).into();
             }
             "--seed" => rng = fastrand::Rng::with_seed(value()?.parse()?),
+            "--mix" => opts.mix = true,
             "--undo" => undo = true,
             "--merge" => {
                 let out = PathBuf::from(value()?);

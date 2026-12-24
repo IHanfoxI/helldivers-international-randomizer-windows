@@ -165,6 +165,7 @@ fn draw_respects_the_options() {
         modes: [("purist".into(), VoiceMode::Own), ("female1".into(), VoiceMode::Gender)].into(),
         balance: true,
         avoid_repeat: true,
+        mix: false,
         kept: [(Kind::Helldiver, [("male1".to_string(), kept.clone())].into())].into(),
     };
     for _ in 0..300 {
@@ -236,7 +237,7 @@ fn choosing_one_voice_leaves_the_others_alone() {
     assert_eq!(patches(&s.game).len(), 2);
     assert_eq!(read_patch(&s.game.join(patch0()))[&200], other.as_bytes());
 
-    // la mezcla por línea se puede elegir a mano, pero nunca sale sorteada
+    // la mezcla por línea se puede elegir a mano y no es un idioma más
     write_patch(&ship.join("eagle").join("random"), &[(200, b"mezcla")]);
     assert!(mods::has_random(ship, "eagle") && !mods::has_random(ship, "pelican"));
     assert!(!mods::npc_slots(ship)["eagle"].iter().any(|l| l == "random"));
@@ -249,6 +250,21 @@ fn choosing_one_voice_leaves_the_others_alone() {
     let ru = Pick { voice: None, lang: "ru".into() };
     assert!(set_voice(&s.game, Kind::Ship, ship, "eagle", &ru).is_err());
     assert_eq!(ledger::picks(&s.game), want);
+}
+
+#[test]
+fn the_mix_is_drawn_only_when_asked() {
+    let s = setup();
+    let ship = &s.dirs[&Kind::Ship];
+    write_patch(&ship.join("eagle").join("random"), &[(200, b"mezcla")]);
+    let mut rng = fastrand::Rng::with_seed(9);
+    for mix in [false, true] {
+        let opts = Options { mix, avoid_repeat: true, ..Default::default() };
+        let draws: Vec<_> =
+            (0..200).map(|_| draw::draw(Kind::Ship, ship, &opts, &mut rng).unwrap()).collect();
+        assert_eq!(draws.iter().any(|p| p["eagle"].lang == "random"), mix);
+        assert!(draws.iter().all(|p| p["pelican"].lang != "random"));
+    }
 }
 
 #[test]

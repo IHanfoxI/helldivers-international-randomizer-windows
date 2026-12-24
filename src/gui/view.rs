@@ -622,6 +622,8 @@ impl App {
                 changed |= switch(ui, &mut self.cfg.avoid_repeat_langs, s.t("no_repeat"));
                 if kind == Kind::Helldiver {
                     changed |= switch(ui, &mut self.cfg.balance_genders, s.t("balance"));
+                } else {
+                    changed |= switch(ui, &mut self.cfg.include_random, s.t("include_random"));
                 }
             });
         });

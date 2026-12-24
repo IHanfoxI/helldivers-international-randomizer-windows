@@ -78,8 +78,8 @@ pub fn has_random(dir: &Path, slot: &str) -> bool {
     dir.join(slot).join(RANDOM).join(patch0()).is_file()
 }
 
-/// Idiomas con patch dentro de `dir`. La mezcla queda fuera del sorteo: solo
-/// se elige a mano.
+/// Idiomas con patch dentro de `dir`. La mezcla va aparte: no es un idioma, y
+/// solo entra al sorteo si el jugador lo pide.
 pub fn langs_in(dir: &Path) -> Vec<String> {
     subdirs(dir)
         .into_iter()

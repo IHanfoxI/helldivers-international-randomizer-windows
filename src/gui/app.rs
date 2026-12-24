@@ -337,6 +337,7 @@ impl App {
             modes: self.cfg.slot_modes.clone(),
             balance: self.cfg.balance_genders,
             avoid_repeat: self.cfg.avoid_repeat_langs,
+            mix: self.cfg.include_random,
             kept,
         };
         self.notice = None;
