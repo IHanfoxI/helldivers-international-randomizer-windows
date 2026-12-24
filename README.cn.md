@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/banner.png" alt="Helldivers International" width="900"></p>
 <h1 align="center">Helldivers International Randomizer</h1>
 <p align="center"><em>为每个 Helldiver 语音槽随机选择语音类型和语言。本工具配合 Helldivers International 模组使用。</em></p>
-<p align="center"><a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/latest/download/HelldiversInternational-Randomizer.exe"><img src="https://img.shields.io/badge/Download-Windows%20EXE-20804a?style=for-the-badge&logo=windows" alt="Download EXE"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/latest/download/HelldiversInternational-Randomizer-Linux.zip"><img src="https://img.shields.io/badge/Download-Linux%20ZIP-20804a?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux ZIP"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/actions"><img src="https://img.shields.io/github/actions/workflow/status/IHanfoxI/helldivers-international-randomizer-windows/build-randomizer.yml?branch=main&style=for-the-badge&logo=githubactions&label=Build" alt="Build status"></a></p>
+<p align="center"><a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/latest/download/HelldiversInternational-Randomizer.exe"><img src="https://img.shields.io/badge/Download-Windows%20EXE-20804a?style=for-the-badge&logo=windows" alt="Download EXE"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/download/v2.1.0/HelldiversInternational-Randomizer-Linux-2.1.0.zip"><img src="https://img.shields.io/badge/Download-Linux%20ZIP-20804a?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux ZIP"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/actions"><img src="https://img.shields.io/github/actions/workflow/status/IHanfoxI/helldivers-international-randomizer-windows/build-randomizer.yml?branch=main&style=for-the-badge&logo=githubactions&label=Build" alt="Build status"></a></p>
 
 | [English](README.md) | [Español · ES](README.es.md) | [Español LATAM · MS](README.ms.md) | [日本語 · JP](README.jp.md) | [Deutsch · DE](README.de.md) | [Français · FR](README.fr.md) | [Italiano · IT](README.it.md) | [Português · BP](README.bp.md) | [简体中文 · CN](README.cn.md) | [Русский · RU](README.ru.md) | [한국어 · KO](README.ko.md) |
 
@@ -36,7 +36,7 @@
 
 ## 🚀 安装与使用
 
-1. 点击上方按钮下载 **HelldiversInternational-Randomizer.exe**。Linux 用户请下载 **HelldiversInternational-Randomizer-Linux.zip**，并解压到自己的文件夹。
+1. 点击上方按钮下载 **HelldiversInternational-Randomizer.exe**。Linux 用户请下载 **HelldiversInternational-Randomizer-Linux-2.1.0.zip**，并解压到自己的文件夹。
 2. 打开程序，它会自动查找游戏和模组；如有缺失，请进入 **文件夹**，点击 **自动查找** 或自行选择文件夹。
 3. 选择参与抽取的语言，然后点击 **全部随机**。在每个分区中可以只随机该模组，也可以点击角色上的 **保留** 保留其语音。
 4. 启动游戏。若要恢复原来的设置，请使用 **移除随机声音**。

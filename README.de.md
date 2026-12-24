@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/banner.png" alt="Helldivers International" width="900"></p>
 <h1 align="center">Helldivers International Randomizer</h1>
 <p align="center"><em>Würfelt Stimme und Sprache für jeden Helldiver-Stimmenplatz neu. Ein Begleitprogramm für die Helldivers International-Mod.</em></p>
-<p align="center"><a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/latest/download/HelldiversInternational-Randomizer.exe"><img src="https://img.shields.io/badge/Download-Windows%20EXE-20804a?style=for-the-badge&logo=windows" alt="Download EXE"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/latest/download/HelldiversInternational-Randomizer-Linux.zip"><img src="https://img.shields.io/badge/Download-Linux%20ZIP-20804a?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux ZIP"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/actions"><img src="https://img.shields.io/github/actions/workflow/status/IHanfoxI/helldivers-international-randomizer-windows/build-randomizer.yml?branch=main&style=for-the-badge&logo=githubactions&label=Build" alt="Build status"></a></p>
+<p align="center"><a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/latest/download/HelldiversInternational-Randomizer.exe"><img src="https://img.shields.io/badge/Download-Windows%20EXE-20804a?style=for-the-badge&logo=windows" alt="Download EXE"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/download/v2.1.0/HelldiversInternational-Randomizer-Linux-2.1.0.zip"><img src="https://img.shields.io/badge/Download-Linux%20ZIP-20804a?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux ZIP"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/actions"><img src="https://img.shields.io/github/actions/workflow/status/IHanfoxI/helldivers-international-randomizer-windows/build-randomizer.yml?branch=main&style=for-the-badge&logo=githubactions&label=Build" alt="Build status"></a></p>
 
 | [English](README.md) | [Español · ES](README.es.md) | [Español LATAM · MS](README.ms.md) | [日本語 · JP](README.jp.md) | [Deutsch · DE](README.de.md) | [Français · FR](README.fr.md) | [Italiano · IT](README.it.md) | [Português · BP](README.bp.md) | [简体中文 · CN](README.cn.md) | [Русский · RU](README.ru.md) | [한국어 · KO](README.ko.md) |
 
@@ -36,7 +36,7 @@ Es kann auch die Dateien **Ship & Air** und **Mission** derselben Seite würfeln
 
 ## 🚀 Installation und Nutzung
 
-1. Lade **HelldiversInternational-Randomizer.exe** über die Schaltfläche oben herunter. Unter Linux lade **HelldiversInternational-Randomizer-Linux.zip** herunter und entpacke es in einen eigenen Ordner.
+1. Lade **HelldiversInternational-Randomizer.exe** über die Schaltfläche oben herunter. Unter Linux lade **HelldiversInternational-Randomizer-Linux-2.1.0.zip** herunter und entpacke es in einen eigenen Ordner.
 2. Öffne die App. Sie sucht Spiel und Mods selbst; fehlt etwas, gehe zu **Ordner** und drücke **Automatisch suchen** oder wähle den Ordner selbst.
 3. Wähle die Sprachen für die Auslosung und drücke **Alles auslosen**. In jedem Bereich kannst du nur diese Mod auslosen oder bei einer Figur **Behalten** drücken, um ihre Stimme zu behalten.
 4. Starte das Spiel. Mit **Zufallsstimmen entfernen** kehrst du zu deiner ursprünglichen Einstellung zurück.
