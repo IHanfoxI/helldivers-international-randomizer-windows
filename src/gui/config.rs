@@ -1,0 +1,62 @@
+//! `randomizer_config.json`, con los mismos nombres que la versión en Python
+//! para que nadie tenga que elegir sus carpetas de nuevo.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::PathBuf;
+
+use hdi_core::{Kind, VoiceMode};
+use serde::{Deserialize, Serialize};
+
+#[derive(Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Config {
+    pub ui_lang: String,
+    pub game_dir: PathBuf,
+    pub mod_dir: PathBuf,
+    pub ship_dir: PathBuf,
+    pub mission_dir: PathBuf,
+    pub excluded_langs: BTreeSet<String>,
+    pub slot_modes: BTreeMap<String, VoiceMode>,
+    pub balance_genders: bool,
+    pub avoid_repeat_langs: bool,
+    /// Ranuras conservadas, como "helldiver/male1".
+    pub kept: BTreeSet<String>,
+}
+
+impl Config {
+    fn path() -> PathBuf {
+        crate::beside_exe("randomizer_config.json")
+    }
+
+    /// `None` si nunca se usó el programa en esta carpeta.
+    pub fn load() -> Option<Self> {
+        serde_json::from_str(&std::fs::read_to_string(Self::path()).ok()?).ok()
+    }
+
+    pub fn save(&self) {
+        if let Ok(text) = serde_json::to_vec_pretty(self) {
+            let _ = std::fs::write(Self::path(), text);
+        }
+    }
+
+    pub fn dir_mut(&mut self, kind: Kind) -> &mut PathBuf {
+        match kind {
+            Kind::Helldiver => &mut self.mod_dir,
+            Kind::Ship => &mut self.ship_dir,
+            Kind::Mission => &mut self.mission_dir,
+        }
+    }
+
+    pub fn dir(&self, kind: Kind) -> Option<&PathBuf> {
+        let dir = match kind {
+            Kind::Helldiver => &self.mod_dir,
+            Kind::Ship => &self.ship_dir,
+            Kind::Mission => &self.mission_dir,
+        };
+        (hdi_core::mods::kind_of(dir) == Some(kind)).then_some(dir)
+    }
+
+    pub fn game(&self) -> Option<&PathBuf> {
+        hdi_core::detect::is_game_dir(&self.game_dir).then_some(&self.game_dir)
+    }
+}

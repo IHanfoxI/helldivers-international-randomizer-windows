@@ -7,29 +7,44 @@
 
 ---
 
+<p align="center"><img src="docs/screenshots/helldivers.png" alt="Helldivers International Randomizer" width="900"></p>
+
 ## 🎮 Qué hace
 
 > **Mod necesario:** Esta aplicación complementaria no funciona por sí sola. Primero descarga e instala [Helldivers International desde Nexus Mods](https://www.nexusmods.com/helldivers2/mods/14183). Usa el archivo principal para los nueve idiomas del juego y el **Fandubs** de esa página para las voces rusa o coreana. Selecciona la carpeta del mod instalado; si no usas Arsenal, extrae primero el archivo descargado. El Randomizer no incluye el mod ni su audio.
 
 Asigna al azar tipo de voz e idioma a los cuatro espacios de Helldiver y escribe archivos patch en la carpeta de datos de Helldivers 2. Admite los nueve idiomas del juego y, cuando están incluidos en el mod, los fandubs ruso y coreano.
 
-También puede randomizar los archivos **Ship & Air** y **Mission** de la misma página: cada personaje (Águila-1, Pelícano-1, tripulación, soldados SEAF, civiles) recibe un idioma al azar. Esas dos carpetas son opcionales. Los SEAF reciben un idioma por rol y género (líder de escuadra, médico, especialista, soldado) y los civiles uno por género; eso necesita el archivo Mission versión 11 o posterior.
+También puede randomizar los archivos **Ship & Air** y **Mission** de la misma página: cada personaje (Águila-1, Pelícano-1, Gavilán-1, tripulación, soldados SEAF, civiles) recibe un idioma al azar. Esas dos carpetas son opcionales. Los SEAF reciben un idioma por rol y género (líder de escuadra, médico, especialista, soldado) y los civiles uno por género; eso necesita el archivo Mission versión 11 o posterior.
+
+## ✨ Funciones
+
+- Una tarjeta para cada Helldiver, tripulante, aeronave y rol SEAF, con la bandera del idioma que le tocó.
+- Encuentra solo el juego y tus mods, y te dice qué encontró y qué falta.
+- Haz clic en una bandera para dejar ese idioma fuera del sorteo.
+- ¿Te gustó una voz? Pulsa **Conservar** y se mantiene en el próximo sorteo.
+- **Quitar voces al azar** vuelve a lo que tenías en tu gestor de mods.
+- También puedes sortear ingresando el código de estratagema con las flechas.
+- Interfaz en 11 idiomas.
+
+<table>
+<tr><td width="50%" align="center"><img src="docs/screenshots/ship-air.png" alt="Nave y Aire"><br><b>Nave y Aire</b></td><td width="50%" align="center"><img src="docs/screenshots/mission.png" alt="Misión"><br><b>Misión</b></td></tr>
+<tr><td width="50%" align="center"><img src="docs/screenshots/folders.png" alt="Carpetas"><br><b>Carpetas</b></td><td width="50%" align="center"><img src="docs/screenshots/languages.png" alt="Interfaz en 11 idiomas"><br><b>Interfaz en 11 idiomas</b></td></tr>
+</table>
 
 ## 🚀 Instalar y usar
 
 1. Descarga **HelldiversInternational-Randomizer.exe** con el botón de arriba.
-2. Ábrelo y selecciona la carpeta del mod, donde está **manifest.json**. Si quieres, elige también las carpetas de Ship & Air y Mission.
-3. Selecciona la carpeta **data** de Helldivers 2, donde está **bundles.nxa**.
-4. Elige tus opciones y pulsa **Randomizar todo**, o usa los botones de abajo para randomizar un solo mod. Los demás conservan su resultado anterior.
+2. Ábrelo. Busca solo el juego y tus mods; si falta algo, ve a **Carpetas** y pulsa **Buscar automáticamente** o elige la carpeta tú mismo.
+3. Elige los idiomas del sorteo y pulsa **Randomizar todo**. En cada sección puedes sortear solo ese mod, o pulsar **Conservar** en un personaje para conservar su voz.
+4. Abre el juego. Para volver a tu configuración original, usa **Quitar voces al azar**.
 
 Si vuelves a desplegar o actualizar el mod principal en Arsenal, ejecuta después el Randomizer.
 
 ## 🛡️ Código y compilación
 
-El ejecutable se construyó desde el código Python de este repositorio mediante GitHub Actions. El smoke test de Windows pasó. No incluye audio del juego; lee el mod instalado y escribe patch al ejecutarlo.
+La aplicación está escrita en Rust y GitHub Actions la compila desde este repositorio. No incluye audio del juego: lee el mod instalado y escribe los archivos patch.
 
-GitHub Actions usa Python 3.12 y PyInstaller. El parser de audio se obtiene del repositorio público en el commit fijado **c408a44**. No incluye archivos del juego.
+**SHA-256:** 89B21B8C1AF11BB852C4F2AAE0B0FCF4B7E1276D49038C1207206E71C98A822F
 
-**SHA-256:** 383D39113C261555AD412F06D26C8F9C6F795FB662CDCABF8444AC8F55626A70
-
-[Código fuente](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/randomizer_gui.py) · [Workflow de compilación](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml) · [Build de Windows exitoso](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/actions/runs/36292827602)
+[Código fuente](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/tree/main/src) · [Workflow de compilación](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml)

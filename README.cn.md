@@ -7,29 +7,44 @@
 
 ---
 
+<p align="center"><img src="docs/screenshots/helldivers.png" alt="Helldivers International Randomizer" width="900"></p>
+
 ## 🎮 功能
 
 > **必需模组：** 本工具不能独立运行。请先从 [Nexus Mods 下载并安装 Helldivers International](https://www.nexusmods.com/helldivers2/mods/14183)。九种游戏内语言请使用主文件；需要俄语或韩语语音时，请使用同一页面上的 **Fandubs** 文件。请选择已安装的模组文件夹；如果不使用 Arsenal，请先解压下载的压缩包。Randomizer 不包含模组或音频。
 
 为四个 Helldiver 语音槽随机分配语音类型和语言，并将 patch 文件写入 Helldivers 2 的 data 文件夹。支持游戏内九种语言；若所选模组包含俄语和韩语同人配音，也可以使用。
 
-它还可以随机化同一页面上的 **Ship & Air** 和 **Mission** 文件：每个角色（鹰-1、鹈鹕-1、舰上人员、SEAF士兵、平民）都会随机分配一种语言。这两个文件夹是可选的。SEAF士兵按职责和性别（班长、医疗兵、专家、士兵）、平民按性别各分配一种语言；这需要 Mission 文件 11 版或更新版本。
+它还可以随机化同一页面上的 **Ship & Air** 和 **Mission** 文件：每个角色（鹰-1、鹈鹕-1、秃鹫、舰上人员、SEAF士兵、平民）都会随机分配一种语言。这两个文件夹是可选的。SEAF士兵按职责和性别（班长、医疗兵、专家、士兵）、平民按性别各分配一种语言；这需要 Mission 文件 11 版或更新版本。
+
+## ✨ 特色
+
+- 每位绝地潜兵、舰上人员、飞行器和 SEAF 职责都有自己的卡片，并显示抽到语言的国旗。
+- 自动查找游戏和模组，并告诉您找到了什么、缺少什么。
+- 点击国旗即可将该语言排除在抽取之外。
+- 喜欢某个语音？点击 **保留**，下次抽取时保持不变。
+- **移除随机声音** 可恢复模组管理器中的设置。
+- 也可以用方向键输入战备代码来随机。
+- 界面支持 11 种语言。
+
+<table>
+<tr><td width="50%" align="center"><img src="docs/screenshots/ship-air.png" alt="舰船与空中"><br><b>舰船与空中</b></td><td width="50%" align="center"><img src="docs/screenshots/mission.png" alt="任务"><br><b>任务</b></td></tr>
+<tr><td width="50%" align="center"><img src="docs/screenshots/folders.png" alt="文件夹"><br><b>文件夹</b></td><td width="50%" align="center"><img src="docs/screenshots/languages.png" alt="界面支持 11 种语言"><br><b>界面支持 11 种语言</b></td></tr>
+</table>
 
 ## 🚀 安装与使用
 
 1. 点击上方按钮下载 **HelldiversInternational-Randomizer.exe**。
-2. 选择包含 **manifest.json** 的模组文件夹。也可以同时选择 Ship & Air 和 Mission 文件夹。
-3. 选择包含 **bundles.nxa** 的 Helldivers 2 **data** 文件夹。
-4. 设置选项并点击 **全部随机分配**，或使用下方按钮只随机化一个模组。其他模组保留上次的结果。
+2. 打开程序，它会自动查找游戏和模组；如有缺失，请进入 **文件夹**，点击 **自动查找** 或自行选择文件夹。
+3. 选择参与抽取的语言，然后点击 **全部随机**。在每个分区中可以只随机该模组，也可以点击角色上的 **保留** 保留其语音。
+4. 启动游戏。若要恢复原来的设置，请使用 **移除随机声音**。
 
 若之后通过 Arsenal 重新部署或更新主模组，请再次运行 Randomizer。
 
 ## 🛡️ 源码与构建
 
-此程序由本仓库的 Python 源码通过 GitHub Actions 构建。Windows 启动 smoke test 已通过。程序不包含游戏音频；运行时读取已安装的模组并写入 patch 文件。
+本程序用 Rust 编写，由 GitHub Actions 从本仓库构建。程序不包含游戏音频：它读取已安装的模组并写入 patch 文件。
 
-构建使用 Python 3.12 和 PyInstaller。音频解析器来自固定提交 **c408a44**。不包含游戏文件。
+**SHA-256:** 89B21B8C1AF11BB852C4F2AAE0B0FCF4B7E1276D49038C1207206E71C98A822F
 
-**SHA-256:** 383D39113C261555AD412F06D26C8F9C6F795FB662CDCABF8444AC8F55626A70
-
-[源代码](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/randomizer_gui.py) · [构建工作流](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml) · [成功的 Windows 构建](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/actions/runs/36292827602)
+[源代码](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/tree/main/src) · [构建工作流](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml)
