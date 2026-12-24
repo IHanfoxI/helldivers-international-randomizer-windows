@@ -21,8 +21,10 @@
 
 - 헬다이버, 승무원, 항공기, SEAF 역할마다 카드가 있고, 배정된 언어의 국기가 표시됩니다.
 - 게임과 모드를 자동으로 찾고, 찾은 것과 빠진 것을 알려 줍니다.
-- 국기를 클릭하면 해당 언어를 추첨에서 뺄 수 있습니다.
+- 국기를 클릭하면 해당 언어를 추첨에서 뺄 수 있습니다. Helldivers, 함선 및 항공, 임무는 각각 별도의 목록을 사용합니다.
 - 마음에 드는 목소리는 **유지**를 누르면 다음 추첨에서도 그대로 유지됩니다.
+- 원하는 언어가 있나요? 카드의 언어 메뉴에서 직접 선택하세요. 무작위로 섞어도 유지됩니다.
+- **무작위 (혼합)**: 그 목소리는 대사마다 언어가 바뀝니다. 직접 선택하거나 추첨에 포함할 수 있습니다. 모드에 포함된 목소리에만 표시됩니다.
 - **무작위 목소리 제거**를 누르면 모드 관리자의 설정으로 돌아갑니다.
 - 방향키로 스트라타젬 코드를 입력해 랜덤화할 수도 있습니다.
 - 11개 언어 인터페이스.
@@ -45,8 +47,8 @@ Arsenal에서 메인 모드를 다시 배포하거나 업데이트했다면 Rand
 
 이 앱은 Rust로 작성되었으며 GitHub Actions가 이 저장소에서 빌드합니다. 게임 오디오는 포함되지 않으며, 설치된 모드를 읽고 patch 파일을 씁니다.
 
-**SHA-256 (Windows):** 89B21B8C1AF11BB852C4F2AAE0B0FCF4B7E1276D49038C1207206E71C98A822F
+**SHA-256 (Windows):** BA077CB81EE4C2A259141B451953990EC4BE50C011922684D8735A090F5736D4
 
-**SHA-256 (Linux):** 9703863DF575C1559E9F91F6DCF50586ED280FF5B763D775351BEFC29D72A90F
+**SHA-256 (Linux):** DABDD9B3B388DD8CF60CF125ADC67711C47D0E7711256E99A4F9417978A4BEC2
 
 [소스 코드](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/tree/main/src) · [빌드 workflow](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml)

@@ -21,8 +21,10 @@ It can also randomize the **Ship & Air** and **Mission** files of the same mod p
 
 - A card for every Helldiver, ship crew member, aircraft and SEAF role, with the flag of the language it got.
 - Finds the game and your mods by itself, and tells you what it found and what is missing.
-- Click a flag to leave that language out of the draw.
+- Click a flag to leave that language out of the draw. Helldivers, Ship & Air and Mission each keep their own list.
 - Like a voice? Press **Keep** and it stays the same the next time you randomize.
+- Want a specific voice? Open the language menu on its card and pick it yourself. It stays kept when you randomize.
+- **Random (mixed)**: that voice changes language from line to line. Pick it by hand, or let it into the draw. It shows up only on the voices for which your mod includes it.
 - **Remove random voices** brings back the setup from your mod manager.
 - You can also randomize by entering the stratagem code with the arrow keys.
 - Interface in 11 languages.
@@ -45,8 +47,8 @@ If you deploy or update the main mod through Arsenal afterward, run the Randomiz
 
 The app is written in Rust and built from this repository by GitHub Actions. It contains no game audio: it reads your installed mod and writes patch files.
 
-**SHA-256 (Windows):** 89B21B8C1AF11BB852C4F2AAE0B0FCF4B7E1276D49038C1207206E71C98A822F
+**SHA-256 (Windows):** BA077CB81EE4C2A259141B451953990EC4BE50C011922684D8735A090F5736D4
 
-**SHA-256 (Linux):** 9703863DF575C1559E9F91F6DCF50586ED280FF5B763D775351BEFC29D72A90F
+**SHA-256 (Linux):** DABDD9B3B388DD8CF60CF125ADC67711C47D0E7711256E99A4F9417978A4BEC2
 
 [Source code](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/tree/main/src) · [Build workflow](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml)

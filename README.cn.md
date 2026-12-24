@@ -21,8 +21,10 @@
 
 - 每位绝地潜兵、舰上人员、飞行器和 SEAF 职责都有自己的卡片，并显示抽到语言的国旗。
 - 自动查找游戏和模组，并告诉您找到了什么、缺少什么。
-- 点击国旗即可将该语言排除在抽取之外。
+- 点击国旗即可将该语言排除在抽取之外。Helldivers、舰船与空中、任务各有自己的列表。
 - 喜欢某个语音？点击 **保留**，下次抽取时保持不变。
+- 想要特定语言？打开卡片上的语言菜单自行选择，随机时会保留不变。
+- **随机（混合）**：该语音每句台词都会更换语言。可以手动选择，也可以加入抽取。仅在您的模组为该语音提供此选项时显示。
 - **移除随机声音** 可恢复模组管理器中的设置。
 - 也可以用方向键输入战备代码来随机。
 - 界面支持 11 种语言。
@@ -45,8 +47,8 @@
 
 本程序用 Rust 编写，由 GitHub Actions 从本仓库构建。程序不包含游戏音频：它读取已安装的模组并写入 patch 文件。
 
-**SHA-256 (Windows):** 89B21B8C1AF11BB852C4F2AAE0B0FCF4B7E1276D49038C1207206E71C98A822F
+**SHA-256 (Windows):** BA077CB81EE4C2A259141B451953990EC4BE50C011922684D8735A090F5736D4
 
-**SHA-256 (Linux):** 9703863DF575C1559E9F91F6DCF50586ED280FF5B763D775351BEFC29D72A90F
+**SHA-256 (Linux):** DABDD9B3B388DD8CF60CF125ADC67711C47D0E7711256E99A4F9417978A4BEC2
 
 [源代码](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/tree/main/src) · [构建工作流](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml)

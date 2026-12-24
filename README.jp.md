@@ -21,8 +21,10 @@
 
 - ヘルダイバー、乗組員、航空機、SEAFの役割ごとにカードがあり、割り当てられた言語の国旗が表示されます。
 - ゲームとMODを自動で探し、見つかったものと足りないものを知らせます。
-- 国旗をクリックすると、その言語を抽選から外せます。
+- 国旗をクリックすると、その言語を抽選から外せます。Helldivers、艦艇・航空、ミッションのリストはそれぞれ別です。
 - 気に入った声は **固定** を押すと、次の抽選でもそのまま残ります。
+- 特定の言語にしたいときは、カードの言語メニューから自分で選べます。ランダム化しても固定されたままです。
+- **ランダム（混合）**：その声はセリフごとに言語が変わります。自分で選ぶことも、抽選に入れることもできます。MODに含まれている声にだけ表示されます。
 - **ランダムな声を削除** でMODマネージャーの設定に戻せます。
 - 矢印キーで戦略支援コードを入力してもランダム化できます。
 - 11言語のインターフェース。
@@ -45,8 +47,8 @@ Arsenal でメインMODを再配置または更新した場合は、その後に
 
 アプリはRustで書かれ、GitHub Actionsが本リポジトリからビルドします。ゲーム音声は含まれず、インストール済みMODを読み込んで patch ファイルを書き込みます。
 
-**SHA-256 (Windows):** 89B21B8C1AF11BB852C4F2AAE0B0FCF4B7E1276D49038C1207206E71C98A822F
+**SHA-256 (Windows):** BA077CB81EE4C2A259141B451953990EC4BE50C011922684D8735A090F5736D4
 
-**SHA-256 (Linux):** 9703863DF575C1559E9F91F6DCF50586ED280FF5B763D775351BEFC29D72A90F
+**SHA-256 (Linux):** DABDD9B3B388DD8CF60CF125ADC67711C47D0E7711256E99A4F9417978A4BEC2
 
 [ソースコード](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/tree/main/src) · [ビルドワークフロー](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml)

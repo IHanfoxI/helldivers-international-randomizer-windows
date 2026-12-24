@@ -21,8 +21,10 @@ Es kann auch die Dateien **Ship & Air** und **Mission** derselben Seite würfeln
 
 - Eine Karte für jeden Helldiver, jedes Crewmitglied, jedes Fluggerät und jede SEAF-Rolle, mit der Flagge der ausgelosten Sprache.
 - Findet Spiel und Mods selbst und zeigt, was gefunden wurde und was fehlt.
-- Ein Klick auf eine Flagge nimmt die Sprache aus der Auslosung.
+- Ein Klick auf eine Flagge nimmt die Sprache aus der Auslosung. Helldivers, Schiff & Luft und Mission haben jeweils eine eigene Liste.
 - Dir gefällt eine Stimme? Mit **Behalten** bleibt sie bei der nächsten Auslosung gleich.
+- Du willst eine bestimmte Sprache? Öffne das Sprachmenü auf der Karte und wähle sie selbst. Sie bleibt beim Auslosen erhalten.
+- **Zufall (gemischt)**: Diese Stimme wechselt die Sprache von Satz zu Satz. Wähle es von Hand oder lose es mit aus. Es erscheint nur bei den Stimmen, für die deine Mod es enthält.
 - **Zufallsstimmen entfernen** stellt die Einstellung deines Mod-Managers wieder her.
 - Du kannst auch auslosen, indem du den Stratagem-Code mit den Pfeiltasten eingibst.
 - Oberfläche in 11 Sprachen.
@@ -45,8 +47,8 @@ Wenn du die Hauptmod in Arsenal erneut bereitstellst oder aktualisierst, führe 
 
 Die App ist in Rust geschrieben und wird von GitHub Actions aus diesem Repository gebaut. Sie enthält kein Spielaudio: Sie liest die installierte Mod und schreibt Patch-Dateien.
 
-**SHA-256 (Windows):** 89B21B8C1AF11BB852C4F2AAE0B0FCF4B7E1276D49038C1207206E71C98A822F
+**SHA-256 (Windows):** BA077CB81EE4C2A259141B451953990EC4BE50C011922684D8735A090F5736D4
 
-**SHA-256 (Linux):** 9703863DF575C1559E9F91F6DCF50586ED280FF5B763D775351BEFC29D72A90F
+**SHA-256 (Linux):** DABDD9B3B388DD8CF60CF125ADC67711C47D0E7711256E99A4F9417978A4BEC2
 
 [Quellcode](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/tree/main/src) · [Build-Workflow](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml)
