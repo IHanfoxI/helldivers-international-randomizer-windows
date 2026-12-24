@@ -533,7 +533,7 @@ impl App {
         current: Option<&str>,
     ) {
         let s = self.s();
-        let enabled = !self.busy() && self.ready(Some(kind));
+        let enabled = !self.drawing() && self.ready(Some(kind));
         let sense = if enabled { Sense::click() } else { Sense::hover() };
         let r = ui.interact(rect, ui.scope_id().with(("lang", kind.key(), slot)), sense);
         r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, enabled, label));
@@ -677,7 +677,8 @@ impl App {
         let ctx = ui.ctx().clone();
 
         let main = Rect::from_min_size(rect.min, vec2(rect.width(), 74.0));
-        let label = s.t(if busy { "going" } else { "go_all" }).to_uppercase();
+        let drawing = self.drawing();
+        let label = s.t(if drawing { "going" } else { "go_all" }).to_uppercase();
         let look = Look { pad: 64.0, ..loud(38.0) };
         if button(ui, main, &label, look, ready && !busy).clicked() {
             self.randomize(&ctx, None);
@@ -685,11 +686,11 @@ impl App {
         // franjas de peligro a los lados; mientras sortea corren por todo el botón
         let p = ui.painter();
         let side = main.with_max_y(main.bottom() - LIP).shrink2(vec2(0.0, 7.0));
-        if busy {
+        if drawing {
             let shift = ui.input(|i| i.time * 1.6).fract() as f32;
             theme::hazard(p, side.shrink2(vec2(12.0, 0.0)), 1.0, shift, alpha(YELLOW, 46));
             fit(p, side.center(), Align2::CENTER_CENTER, &label, display(38.0), YELLOW, main.width() - 128.0);
-        } else if ready {
+        } else if ready && !busy {
             theme::hazard(p, Rect::from_min_size(side.min + vec2(14.0, 0.0), vec2(40.0, side.height())), 1.0, 1.0, DEEP);
             let at = pos2(side.right() - 54.0, side.top());
             theme::hazard(p, Rect::from_min_size(at, vec2(40.0, side.height())), -1.0, 1.0, DEEP);
@@ -705,7 +706,7 @@ impl App {
         };
         for (i, key) in CODE.iter().enumerate() {
             let c: Pos2 = pos2(rect.left() + 12.0 + i as f32 * 30.0, y);
-            let color = if busy || i < self.code_at { YELLOW } else { LINE };
+            let color = if drawing || i < self.code_at { YELLOW } else { LINE };
             theme::arrow(p, c, 22.0, dirs(key), color);
         }
         let x = rect.left() + 164.0;

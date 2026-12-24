@@ -1,6 +1,6 @@
 //! Estado de la ventana y lo que hace cada botón. El dibujo está en `view`.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::mpsc::{channel, Receiver};
@@ -64,8 +64,6 @@ impl Tone {
 
 pub struct Spin {
     kinds: BTreeSet<Kind>,
-    /// La única ficha que gira, cuando se eligió su idioma a mano.
-    only: Option<String>,
     start: f64,
     /// Cuándo empiezan a frenar; `None` mientras se escribe el patch.
     landing: Option<f64>,
@@ -84,6 +82,9 @@ pub struct App {
     pub notice: Option<Notice>,
     pub code_at: usize,
     spin: Option<Spin>,
+    /// Voces elegidas a mano que faltan escribir; la primera se está
+    /// escribiendo. En pantalla ya se ven cambiadas.
+    chosen: VecDeque<(Kind, String, Pick)>,
     worker: Option<Receiver<Outcome>>,
     done: Option<Outcome>,
 }
@@ -107,6 +108,7 @@ impl App {
             notice: None,
             code_at: 0,
             spin: None,
+            chosen: VecDeque::new(),
             worker: None,
             done: None,
         };
@@ -295,6 +297,11 @@ impl App {
         self.worker.is_some() || self.done.is_some()
     }
 
+    /// Hay un sorteo en curso; elegir a mano no cuenta.
+    pub fn drawing(&self) -> bool {
+        self.busy() && self.chosen.is_empty()
+    }
+
     pub fn ready(&self, only: Option<Kind>) -> bool {
         self.cfg.game().is_some()
             && KINDS.iter().any(|k| only.is_none_or(|o| o == *k) && self.cfg.dir(*k).is_some())
@@ -343,7 +350,6 @@ impl App {
         self.notice = None;
         self.spin = Some(Spin {
             kinds: dirs.keys().copied().collect(),
-            only: None,
             start: ctx.input(|i| i.time),
             landing: None,
         });
@@ -365,14 +371,9 @@ impl App {
     /// Pone `lang` en una sola ranura, al tiro y sin tocar las demás. Queda
     /// conservada, para que el próximo sorteo no la cambie.
     pub fn choose_lang(&mut self, ctx: &egui::Context, kind: Kind, slot: &str, lang: &str) {
-        if self.busy() {
+        if self.drawing() {
             return;
         }
-        let (Some(game), Some(dir)) = (self.cfg.game().cloned(), self.cfg.dir(kind).cloned())
-        else {
-            self.page = Page::Folders;
-            return self.say(self.s().t("err_none"), Tone::Warn);
-        };
         // Sigue con la voz que ya le tocó, salvo que su menú ya no la permita.
         let voice = (kind == Kind::Helldiver).then(|| {
             let mode = self.cfg.slot_modes.get(slot).copied().unwrap_or_default();
@@ -384,14 +385,58 @@ impl App {
         });
         let pick = Pick { voice, lang: lang.to_string() };
         self.notice = None;
-        self.spin = Some(Spin {
-            kinds: [kind].into(),
-            only: Some(slot.to_string()),
-            start: ctx.input(|i| i.time),
-            landing: None,
-        });
-        let slot = slot.to_string();
+        self.spin = None;
+        self.chosen.push_back((kind, slot.to_string(), pick));
+        self.show_chosen();
+        if !self.busy() {
+            self.write_chosen(ctx);
+        }
+    }
+
+    /// Lo elegido a mano se ve al tiro, sin esperar a que se escriba.
+    fn show_chosen(&mut self) {
+        for (kind, slot, pick) in &self.chosen {
+            self.picks.entry(*kind).or_default().insert(slot.clone(), pick.clone());
+        }
+    }
+
+    fn write_chosen(&mut self, ctx: &egui::Context) {
+        let Some((kind, slot, pick)) = self.chosen.front().cloned() else { return };
+        let (Some(game), Some(dir)) = (self.cfg.game().cloned(), self.cfg.dir(kind).cloned())
+        else {
+            self.chosen.clear();
+            self.read_state();
+            self.page = Page::Folders;
+            return self.say(self.s().t("err_none"), Tone::Warn);
+        };
         self.work(ctx, move || hdi_core::set_voice(&game, kind, &dir, &slot, &pick));
+    }
+
+    fn chosen_written(&mut self, ctx: &egui::Context, outcome: Outcome) {
+        match outcome {
+            Ok(picks) => {
+                if let Some((kind, slot, _)) = self.chosen.pop_front() {
+                    self.cfg.kept.insert(Self::keep_key(kind, &slot));
+                    self.cfg.save();
+                }
+                self.picks = picks;
+                self.replaced.clear();
+                self.show_chosen();
+                if self.chosen.is_empty() {
+                    // se cambian varias seguidas: basta la línea de abajo
+                    self.say(self.s().t("done"), Tone::Good);
+                    self.notice.as_mut().unwrap().open = false;
+                } else {
+                    self.write_chosen(ctx);
+                }
+            }
+            Err(e) => {
+                // la pantalla vuelve a lo que de verdad está puesto
+                self.chosen.clear();
+                self.read_state();
+                self.explain(&e);
+            }
+        }
     }
 
     pub fn undo(&mut self) {
@@ -423,11 +468,8 @@ impl App {
     /// Si la ficha número `i` de `kind` sigue girando; si ya frenó en este
     /// sorteo, hace cuántos segundos.
     pub fn reel(&self, kind: Kind, slot: &str, i: usize, now: f64) -> Reel {
-        let i = if self.spin.as_ref().is_some_and(|s| s.only.is_some()) { 0 } else { i };
         match &self.spin {
-            Some(Spin { only: Some(only), .. }) if only != slot => Reel::Still,
-            Some(spin) if spin.kinds.contains(&kind) && (spin.only.is_some() || !self.is_kept(kind, slot)) =>
-            {
+            Some(spin) if spin.kinds.contains(&kind) && !self.is_kept(kind, slot) => {
                 match spin.landing.map(|t| now - t - i as f64 * LAND_STEP) {
                     Some(since) if since >= 0.0 => Reel::Landed(since as f32),
                     _ => Reel::Spinning((now - spin.start) as f32),
@@ -463,15 +505,12 @@ impl App {
         let spun = self.spin.as_ref().is_none_or(|s| now - s.start >= MIN_SPIN);
         if spun && let Some(outcome) = self.done.take() {
             match outcome {
+                outcome if !self.chosen.is_empty() => self.chosen_written(ctx, outcome),
                 Ok(picks) => {
                     self.picks.extend(picks);
                     self.replaced.clear();
                     if let Some(s) = &mut self.spin {
                         s.landing = Some(now);
-                        if let (Some(slot), Some(kind)) = (&s.only, s.kinds.first()) {
-                            self.cfg.kept.insert(Self::keep_key(*kind, slot));
-                            self.cfg.save();
-                        }
                     }
                 }
                 Err(e) => {
@@ -480,17 +519,13 @@ impl App {
                 }
             }
         }
-        if let Some(Spin { landing, only, .. }) = &self.spin {
-            let single = only.is_some();
-            let landed = if single { 0.6 } else { 11.0 * LAND_STEP + 1.0 };
+        if let Some(Spin { landing, .. }) = &self.spin {
             // el aviso espera a que frene la última ficha para no taparlas
-            if landing.is_some_and(|t| now - t > landed) {
+            if landing.is_some_and(|t| now - t > 11.0 * LAND_STEP + 1.0) {
                 self.spin = None;
                 self.say(self.s().t("done"), Tone::Good);
                 if let Some(n) = &mut self.notice {
                     n.play = true;
-                    // eligiendo a mano se cambian varias seguidas: basta la línea de abajo
-                    n.open = !single;
                 }
             }
             ctx.request_repaint();
