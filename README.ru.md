@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/banner.png" alt="Helldivers International" width="900"></p>
 <h1 align="center">Helldivers International Randomizer</h1>
 <p align="center"><em>Случайно выбирает голос и язык для каждого голосового слота Хеллдайвера. Дополнение к моду Helldivers International.</em></p>
-<p align="center"><a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/latest/download/HelldiversInternational-Randomizer.exe"><img src="https://img.shields.io/badge/Download-Windows%20EXE-20804a?style=for-the-badge&logo=windows" alt="Download EXE"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/actions"><img src="https://img.shields.io/github/actions/workflow/status/IHanfoxI/helldivers-international-randomizer-windows/build-randomizer.yml?branch=main&style=for-the-badge&logo=githubactions&label=Windows%20Build" alt="Build status"></a></p>
+<p align="center"><a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/latest/download/HelldiversInternational-Randomizer.exe"><img src="https://img.shields.io/badge/Download-Windows%20EXE-20804a?style=for-the-badge&logo=windows" alt="Download EXE"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/releases/latest/download/HelldiversInternational-Randomizer-Linux.zip"><img src="https://img.shields.io/badge/Download-Linux%20ZIP-20804a?style=for-the-badge&logo=linux&logoColor=white" alt="Download Linux ZIP"></a> <a href="https://github.com/IHanfoxI/helldivers-international-randomizer-windows/actions"><img src="https://img.shields.io/github/actions/workflow/status/IHanfoxI/helldivers-international-randomizer-windows/build-randomizer.yml?branch=main&style=for-the-badge&logo=githubactions&label=Build" alt="Build status"></a></p>
 
 | [English](README.md) | [Español · ES](README.es.md) | [Español LATAM · MS](README.ms.md) | [日本語 · JP](README.jp.md) | [Deutsch · DE](README.de.md) | [Français · FR](README.fr.md) | [Italiano · IT](README.it.md) | [Português · BP](README.bp.md) | [简体中文 · CN](README.cn.md) | [Русский · RU](README.ru.md) | [한국어 · KO](README.ko.md) |
 
@@ -34,7 +34,7 @@
 
 ## 🚀 Установка и запуск
 
-1. Скачайте **HelldiversInternational-Randomizer.exe** кнопкой выше.
+1. Скачайте **HelldiversInternational-Randomizer.exe** кнопкой выше. В Linux скачайте **HelldiversInternational-Randomizer-Linux.zip** и распакуйте в свою папку.
 2. Откройте программу. Она сама ищет игру и моды; если чего-то не хватает, откройте **Папки** и нажмите **Найти автоматически** или выберите папку вручную.
 3. Выберите языки для жеребьёвки и нажмите **Перемешать всё**. В каждом разделе можно рандомизировать только этот мод или нажать **Оставить** у персонажа, чтобы сохранить его голос.
 4. Запустите игру. Чтобы вернуть исходные настройки, используйте **Убрать случайные голоса**.
@@ -45,6 +45,8 @@
 
 Программа написана на Rust и собирается GitHub Actions из этого репозитория. Игрового аудио в ней нет: она читает установленный мод и записывает patch-файлы.
 
-**SHA-256:** 89B21B8C1AF11BB852C4F2AAE0B0FCF4B7E1276D49038C1207206E71C98A822F
+**SHA-256 (Windows):** 89B21B8C1AF11BB852C4F2AAE0B0FCF4B7E1276D49038C1207206E71C98A822F
+
+**SHA-256 (Linux):** 9703863DF575C1559E9F91F6DCF50586ED280FF5B763D775351BEFC29D72A90F
 
 [Исходный код](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/tree/main/src) · [Workflow сборки](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml)
