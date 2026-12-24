@@ -87,19 +87,21 @@ fn mod_roots() -> Vec<PathBuf> {
 }
 
 /// El mod más reciente de cada tipo. Los de Arsenal tienen prioridad: son los
-/// que el jugador mantiene al día.
+/// que el jugador mantiene al día. Entre el principal y su versión + Fandubs
+/// gana Fandubs, que trae lo mismo y dos idiomas más.
 pub fn find_mods() -> BTreeMap<Kind, PathBuf> {
     let mut found = BTreeMap::new();
     for root in mod_roots() {
-        let mut newest: BTreeMap<Kind, (SystemTime, PathBuf)> = BTreeMap::new();
+        let mut newest: BTreeMap<Kind, ((bool, SystemTime), PathBuf)> = BTreeMap::new();
         for (kind, dir) in mods::find_in(&root, 2) {
             let time = dir
                 .join("manifest.json")
                 .metadata()
                 .and_then(|m| m.modified())
                 .unwrap_or(SystemTime::UNIX_EPOCH);
-            if newest.get(&kind).is_none_or(|(t, _)| time > *t) {
-                newest.insert(kind, (time, dir));
+            let rank = (mods::has_fandubs(&dir), time);
+            if newest.get(&kind).is_none_or(|(r, _)| rank > *r) {
+                newest.insert(kind, (rank, dir));
             }
         }
         for (kind, (_, dir)) in newest {

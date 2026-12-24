@@ -176,6 +176,9 @@ impl App {
 
     pub fn mod_name(&self, kind: Kind) -> &'static str {
         match kind {
+            Kind::Helldiver if self.cfg.dir(kind).is_some_and(|d| mods::has_fandubs(d)) => {
+                "Helldivers International + Fandubs"
+            }
             Kind::Helldiver => "Helldivers International",
             _ => self.s().tab(kind),
         }

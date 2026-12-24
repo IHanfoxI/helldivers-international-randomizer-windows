@@ -78,6 +78,11 @@ pub fn langs_in(dir: &Path) -> Vec<String> {
         .collect()
 }
 
+/// Si es la versión + Fandubs del principal: la que trae ruso o coreano.
+pub fn has_fandubs(dir: &Path) -> bool {
+    ["ru", "ko"].iter().any(|l| dir.join("male1/male1").join(l).is_dir())
+}
+
 /// `{ranura: idiomas}` de Ship & Air o Mission.
 pub fn npc_slots(dir: &Path) -> BTreeMap<String, Vec<String>> {
     subdirs(dir)

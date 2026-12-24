@@ -108,8 +108,8 @@ pub struct Art {
     pub bg: TextureHandle,
     pub hd_front: TextureHandle,
     pub hd_side: TextureHandle,
-    pub seaf_m: TextureHandle,
-    pub seaf_f: TextureHandle,
+    /// Quién habla en cada ranura de Nave y Aire y de Misión.
+    figures: BTreeMap<&'static str, TextureHandle>,
     flags: BTreeMap<&'static str, TextureHandle>,
 }
 
@@ -126,7 +126,7 @@ impl Art {
             ctx.load_texture(name, img, opts)
         };
         macro_rules! art {
-            ($f:literal) => {
+            ($f:expr) => {
                 tex($f, include_bytes!(concat!("../../assets/ui/", $f)))
             };
         }
@@ -135,14 +135,29 @@ impl Art {
             art!("flag_fr.png"), art!("flag_de.png"), art!("flag_it.png"), art!("flag_jp.png"),
             art!("flag_cn.png"), art!("flag_ru.png"), art!("flag_ko.png"),
         ];
+        macro_rules! figures {
+            ($($slot:literal)*) => {
+                [$(($slot, art!(concat!($slot, ".png")))),*].into()
+            };
+        }
+        let figures = figures![
+            "eagle" "pelican" "buzzard" "shipcomputer"
+            "control" "democracy" "shipmaster" "engineer"
+            "seaf_leader_m" "seaf_medic_m" "seaf_specialist_m" "seaf_trooper_m"
+            "seaf_leader_f" "seaf_medic_f" "seaf_specialist_f" "seaf_trooper_f"
+            "civilian_m" "civilian_f"
+        ];
         Art {
             bg: art!("bg.jpg"),
             hd_front: art!("hd_front.png"),
             hd_side: art!("hd_side.png"),
-            seaf_m: art!("seaf_m.png"),
-            seaf_f: art!("seaf_f.png"),
+            figures,
             flags: VOICE_LANGS.into_iter().zip(flags).collect(),
         }
+    }
+
+    pub fn figure(&self, slot: &str) -> Option<&TextureHandle> {
+        self.figures.get(slot)
     }
 
     pub fn flag(&self, lang: &str) -> Option<&TextureHandle> {

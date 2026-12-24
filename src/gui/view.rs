@@ -414,22 +414,18 @@ impl App {
             (Kind::Helldiver, "purist") => Some((&self.art.hd_front, false, 1.0)),
             (Kind::Helldiver, "female1") => Some((&self.art.hd_front, true, 1.0)),
             (Kind::Helldiver, _) => Some((&self.art.hd_side, true, 1.02)),
-            (Kind::Mission, slot) if slot.starts_with("seaf") => {
-                let tex = if slot.ends_with("_f") { &self.art.seaf_f } else { &self.art.seaf_m };
-                Some((tex, false, 0.92))
-            }
-            _ => None,
+            _ => self.art.figure(slot).map(|tex| (tex, false, 0.96)),
         };
         if let Some((tex, flip, scale)) = figure {
-            let h = (scene.height() * scale).min(scene.width() * 0.9);
-            let size = vec2(tex.resolution_vec2().x / tex.resolution_vec2().y * h, h);
-            // los SEAF vienen cortados por un lado: ese lado va pegado al borde
-            let x = match slot.rsplit_once('_') {
-                Some((_, "m")) => scene.right() - size.x / 2.0,
-                Some((_, "f")) => scene.left() + size.x / 2.0,
-                _ => scene.center().x,
-            };
-            let at = pos2(x, scene.bottom() - h / 2.0);
+            let flies = matches!(slot, "eagle" | "pelican" | "buzzard");
+            let full = tex.resolution_vec2();
+            let room = if flies { 0.88 } else { 1.0 };
+            let fill = (scene.height() * scale * room).min(scene.width() * 0.9 * room * full.y / full.x);
+            let h = if big { (scene.height() * scale).min(scene.width() * 0.9) } else { fill };
+            let size = vec2(full.x / full.y * h, h);
+            // las naves van en el aire; el resto, apoyado en el borde de abajo
+            let y = if flies { scene.center().y } else { scene.bottom() - h / 2.0 };
+            let at = pos2(scene.center().x, y);
             let uv = if flip {
                 Rect::from_min_max(pos2(1.0, 0.0), pos2(0.0, 1.0))
             } else {
