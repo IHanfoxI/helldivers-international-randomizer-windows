@@ -140,6 +140,7 @@ impl Art {
             art!("flag_us.png"), art!("flag_es.png"), art!("flag_ms.png"), art!("flag_bp.png"),
             art!("flag_fr.png"), art!("flag_de.png"), art!("flag_it.png"), art!("flag_jp.png"),
             art!("flag_cn.png"), art!("flag_ru.png"), art!("flag_ko.png"),
+            art!("flag_random.png"),
         ];
         macro_rules! figures {
             ($($slot:literal)*) => {
@@ -158,7 +159,7 @@ impl Art {
             hd_front: art!("hd_front.png"),
             hd_side: art!("hd_side.png"),
             figures,
-            flags: VOICE_LANGS.into_iter().zip(flags).collect(),
+            flags: VOICE_LANGS.into_iter().chain([hdi_core::mods::RANDOM]).zip(flags).collect(),
         }
     }
 

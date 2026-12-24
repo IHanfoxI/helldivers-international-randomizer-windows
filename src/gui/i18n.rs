@@ -110,6 +110,7 @@ mod tests {
             assert!(s.text.keys().eq(english.text.keys()), "{lang}");
             assert!(s.npc.keys().eq(english.npc.keys()), "{lang}");
             assert!(VOICE_LANGS.iter().all(|l| s.langs.contains_key(*l)), "{lang}");
+            assert!(s.langs.contains_key(hdi_core::mods::RANDOM), "{lang}");
             for (key, text) in &english.text {
                 let marks = |t: &str| ["{n}", "{v}", "{e}"].map(|m| t.contains(m));
                 assert_eq!(marks(text), marks(&s.text[key]), "{lang}/{key}");
