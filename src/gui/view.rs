@@ -424,18 +424,22 @@ impl App {
 
         // personaje
         let figure = match (kind, slot) {
-            (Kind::Helldiver, "male1") => Some((&self.art.hd_side, false, 1.02)),
-            (Kind::Helldiver, "purist") => Some((&self.art.hd_front, false, 1.0)),
-            (Kind::Helldiver, "female1") => Some((&self.art.hd_front, true, 1.0)),
-            (Kind::Helldiver, _) => Some((&self.art.hd_side, true, 1.02)),
-            _ => self.art.figure(slot).map(|tex| (tex, false, 0.96)),
+            (Kind::Helldiver, "male1") => Some((&self.art.hd_side, false)),
+            (Kind::Helldiver, "purist") => Some((&self.art.hd_front, false)),
+            (Kind::Helldiver, "female1") => Some((&self.art.hd_front, true)),
+            (Kind::Helldiver, _) => Some((&self.art.hd_side, true)),
+            _ => self.art.figure(slot).map(|tex| (tex, false)),
         };
-        if let Some((tex, flip, scale)) = figure {
+        if let Some((tex, flip)) = figure {
             let flies = matches!(slot, "eagle" | "pelican" | "buzzard");
             let full = tex.resolution_vec2();
-            let room = if flies { 0.88 } else { 1.0 };
-            let fill = (scene.height() * scale * room).min(scene.width() * 0.9 * room * full.y / full.x);
-            let h = if big { (scene.height() * scale).min(scene.width() * 0.9) } else { fill };
+            // siempre entera: la que no cabe de ancho se achica
+            let (tall, wide) = match (big, flies) {
+                (true, _) => (0.96, 0.97),
+                (_, true) => (0.84, 0.79),
+                _ => (0.96, 0.9),
+            };
+            let h = (scene.height() * tall).min(scene.width() * wide * full.y / full.x);
             let size = vec2(full.x / full.y * h, h);
             // las naves van en el aire; el resto, apoyado en el borde de abajo
             let y = if flies { scene.center().y } else { scene.bottom() - h / 2.0 };
