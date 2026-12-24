@@ -22,6 +22,13 @@ pub const MUTED: Color32 = Color32::from_rgb(176, 196, 228);
 pub const RED: Color32 = Color32::from_rgb(222, 74, 58);
 pub const GREEN: Color32 = Color32::from_rgb(120, 190, 96);
 
+/// Esquina cortada de placas y fichas, como las planchas de la armadura.
+pub const CUT: f32 = 10.0;
+
+pub fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
+    a.lerp_to_gamma(b, t)
+}
+
 pub fn display(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name("display".into()))
 }
@@ -151,21 +158,63 @@ pub fn cover_uv(tex: &TextureHandle, rect: Rect) -> Rect {
     Rect::from_center_size(pos2(0.5, 0.5), part)
 }
 
-/// Bandera como tela: franjas verticales con luz y sombra y un leve vaivén.
-pub fn flag(painter: &Painter, tex: &TextureHandle, rect: Rect, phase: f32, tint: f32) {
+/// Contorno con las esquinas superior izquierda e inferior derecha cortadas.
+pub fn plate_points(r: Rect, cut: f32) -> Vec<Pos2> {
+    vec![
+        pos2(r.left() + cut, r.top()),
+        r.right_top(),
+        pos2(r.right(), r.bottom() - cut),
+        pos2(r.right() - cut, r.bottom()),
+        r.left_bottom(),
+        pos2(r.left(), r.top() + cut),
+    ]
+}
+
+/// Placa con degradado vertical y borde.
+pub fn plate(p: &Painter, r: Rect, cut: f32, top: Color32, bottom: Color32, line: Stroke) {
+    let points = plate_points(r, cut);
+    let mut m = Mesh::default();
+    for q in &points {
+        m.colored_vertex(*q, mix(top, bottom, (q.y - r.top()) / r.height()));
+    }
+    for i in 1..points.len() as u32 - 1 {
+        m.add_triangle(0, i, i + 1);
+    }
+    p.add(Shape::mesh(m));
+    // el borde además suaviza las diagonales, que la malla deja dentadas
+    p.add(Shape::closed_line(points, line));
+}
+
+pub fn shadow(p: &Painter, r: Rect, drop: i8, blur: u8, strength: u8) {
+    let s = egui::Shadow {
+        offset: [0, drop],
+        blur,
+        spread: 0,
+        color: Color32::from_black_alpha(strength),
+    };
+    p.add(s.as_shape(r, CUT as u8));
+}
+
+/// Bandera como tela: franjas verticales con luz y sombra. `bounds` es la
+/// ficha que la contiene, para respetar su esquina cortada.
+pub fn flag(p: &Painter, tex: &TextureHandle, rect: Rect, bounds: Rect, cut: f32, phase: f32) {
     let uv = cover_uv(tex, rect);
     let mut mesh = Mesh::with_texture(tex.id());
     const N: u32 = 40;
     for i in 0..=N {
-        let f = i as f32 / N as f32;
+        // la primera franja termina justo donde termina el corte
+        let first = cut / rect.width();
+        let f = if i == 0 { 0.0 } else { first + (1.0 - first) * (i - 1) as f32 / (N - 1) as f32 };
         let wave = (f * 9.0 + phase).sin() * 0.6 + (f * 4.3 - phase * 0.7).sin() * 0.4;
-        let light = ((0.84 + 0.16 * wave) * tint * 255.0) as u8;
-        let dy = wave * rect.height() * 0.012;
-        for (y, v) in [(rect.top(), uv.top()), (rect.bottom(), uv.bottom())] {
-            // el vaivén mueve la textura, no el borde: la ficha sigue recta
+        let light = ((0.84 + 0.16 * wave) * 255.0) as u8;
+        let x = egui::lerp(rect.x_range(), f);
+        let corner = bounds.top() + (cut - (x - bounds.left())).max(0.0);
+        for y in [rect.top().max(corner).min(rect.bottom()), rect.bottom()] {
+            // la onda mueve la textura, no el borde: la ficha sigue recta
+            let v = (y - rect.top()) / rect.height() + wave * 0.012;
             mesh.vertices.push(Vertex {
-                pos: pos2(egui::lerp(rect.x_range(), f), y),
-                uv: pos2(egui::lerp(uv.x_range(), f), (v + dy / rect.height()).clamp(0.0, 1.0)),
+                pos: pos2(x, y),
+                uv: pos2(egui::lerp(uv.x_range(), f), egui::lerp(uv.y_range(), v).clamp(0.0, 1.0)),
                 color: Color32::from_gray(light),
             });
         }
@@ -175,7 +224,7 @@ pub fn flag(painter: &Painter, tex: &TextureHandle, rect: Rect, phase: f32, tint
             mesh.add_triangle(a + 1, a + 2, a + 3);
         }
     }
-    painter.add(Shape::mesh(mesh));
+    p.add(Shape::mesh(mesh));
 }
 
 /// Degradado vertical.
@@ -226,10 +275,11 @@ pub fn arrow(painter: &Painter, c: Pos2, size: f32, dir: egui::Vec2, color: Colo
 }
 
 /// Franjas de peligro, como las de las compuertas de los hellpods.
-pub fn hazard(painter: &Painter, rect: Rect, lean: f32) {
-    let p = painter.with_clip_rect(rect.shrink(3.0).intersect(painter.clip_rect()));
+/// `shift` (0..1) las corre, para animarlas.
+pub fn hazard(painter: &Painter, rect: Rect, lean: f32, shift: f32, color: Color32) {
+    let p = painter.with_clip_rect(rect.intersect(painter.clip_rect()));
     let (band, slant) = (11.0, rect.height() * 0.5 * lean);
-    let mut x = rect.left() - slant.abs();
+    let mut x = rect.left() - slant.abs() - band * 2.0 * (1.0 - shift);
     while x < rect.right() + slant.abs() {
         p.add(Shape::convex_polygon(
             vec![
@@ -238,7 +288,7 @@ pub fn hazard(painter: &Painter, rect: Rect, lean: f32) {
                 pos2(x + band, rect.bottom()),
                 pos2(x, rect.bottom()),
             ],
-            DEEP,
+            color,
             Stroke::NONE,
         ));
         x += band * 2.0;

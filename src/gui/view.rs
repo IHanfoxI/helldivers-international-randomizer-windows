@@ -20,39 +20,148 @@ fn alpha(c: Color32, a: u8) -> Color32 {
     Color32::from_rgba_unmultiplied(c.r(), c.g(), c.b(), a)
 }
 
-/// Botón dibujado a mano: rectángulo, texto centrado, foco visible.
+/// Aspecto de un botón: una placa con luz arriba y un canto abajo que se
+/// hunde al apretarla.
 struct Look {
     /// Espacio libre a cada lado del texto.
     pad: f32,
-    fill: Color32,
-    ink: Color32,
+    top: Color32,
+    bottom: Color32,
+    lip: Color32,
     line: Color32,
+    ink: Color32,
     font: egui::FontId,
+}
+
+fn quiet() -> Look {
+    Look {
+        pad: 10.0,
+        top: Color32::from_rgb(44, 82, 146),
+        bottom: Color32::from_rgb(22, 47, 94),
+        lip: Color32::from_rgb(9, 23, 50),
+        line: Color32::from_rgb(86, 130, 200),
+        ink: WHITE,
+        font: text(16.0),
+    }
+}
+
+fn loud(size: f32) -> Look {
+    Look {
+        pad: 10.0,
+        top: Color32::from_rgb(255, 241, 92),
+        bottom: Color32::from_rgb(250, 208, 0),
+        lip: Color32::from_rgb(146, 112, 0),
+        line: Color32::from_rgb(255, 248, 176),
+        ink: DEEP,
+        font: display(size),
+    }
+}
+
+const LIP: f32 = 4.0;
+
+/// Pinta la placa y devuelve su cara, donde va el contenido.
+fn key_face(ui: &Ui, rect: Rect, r: &Response, look: &Look, enabled: bool) -> Rect {
+    let p = ui.painter();
+    let cut = theme::CUT.min(rect.height() * 0.28);
+    let face = rect.with_max_y(rect.bottom() - LIP);
+    if !enabled {
+        // apagado: hundido, sin canto ni luz
+        let fill = Color32::from_rgb(14, 30, 60);
+        theme::plate(p, face, cut, fill, fill, Stroke::new(1.0, alpha(LINE, 70)));
+        return face;
+    }
+    let hot = ui.ctx().animate_bool_with_time(r.id.with("hot"), r.hovered() || r.has_focus(), 0.1);
+    let down = if r.is_pointer_button_down_on() { LIP - 1.0 } else { 0.0 };
+    theme::shadow(p, rect, 3, 10, 110);
+    theme::plate(p, rect.with_min_y(face.top() + LIP), cut, look.lip, look.lip, Stroke::NONE);
+    let face = face.translate(vec2(0.0, down));
+    let lit = |c| theme::mix(c, WHITE, 0.16 * hot);
+    let line = theme::mix(look.line, WHITE, hot);
+    theme::plate(p, face, cut, lit(look.top), lit(look.bottom), Stroke::new(1.0 + hot, line));
+    face
 }
 
 fn button(ui: &mut Ui, rect: Rect, label: &str, look: Look, enabled: bool) -> Response {
     let sense = if enabled { Sense::click() } else { Sense::hover() };
-    let r = ui.interact(rect, ui.scope_id().with(("btn", rect.min.x as i32, rect.min.y as i32)), sense);
+    let id = ui.scope_id().with(("btn", rect.min.x as i32, rect.min.y as i32));
+    let r = ui.interact(rect, id, sense);
     r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
-    let hot = enabled && (r.hovered() || r.has_focus());
-    let (mut fill, mut ink) = (look.fill, look.ink);
-    if !enabled {
-        (fill, ink) = (alpha(NAVY, 200), alpha(MUTED, 130));
-    }
-    let p = ui.painter();
-    p.rect_filled(rect, 0.0, fill);
-    let line = if hot { WHITE } else if enabled { look.line } else { BLUE };
-    p.rect_stroke(rect, 0.0, Stroke::new(if hot { 2.0 } else { 1.0 }, line), StrokeKind::Inside);
-    fit(p, rect.center(), Align2::CENTER_CENTER, label, look.font, ink, rect.width() - look.pad * 2.0);
+    let face = key_face(ui, rect, &r, &look, enabled);
+    let ink = if enabled { look.ink } else { alpha(MUTED, 110) };
+    let width = rect.width() - look.pad * 2.0;
+    fit(ui.painter(), face.center(), Align2::CENTER_CENTER, label, look.font, ink, width);
     if enabled { r.on_hover_cursor(egui::CursorIcon::PointingHand) } else { r }
 }
 
-fn quiet() -> Look {
-    Look { pad: 8.0, fill: NAVY, ink: WHITE, line: LINE, font: text(16.0) }
-}
+/// Lista desplegable con el mismo aspecto que los botones. Cada opción lleva
+/// una bandera si `flag` la da. Devuelve la elegida si cambió.
+fn dropdown(
+    ui: &mut Ui,
+    rect: Rect,
+    salt: &str,
+    tip: &str,
+    options: &[(&str, Option<&egui::TextureHandle>)],
+    current: usize,
+) -> Option<usize> {
+    let r = ui.interact(rect, ui.scope_id().with(("drop", salt)), Sense::click());
+    let label = options[current].0;
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, label));
+    let open = egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&r));
+    let face = key_face(ui, rect, &r, &quiet(), true);
+    let p = ui.painter();
+    let mut x = face.left() + 14.0;
+    let flag = |p: &egui::Painter, tex: &egui::TextureHandle, x: f32, y: f32| {
+        let f = Rect::from_center_size(pos2(x + 13.0, y), vec2(26.0, 18.0));
+        p.image(tex.id(), f, theme::cover_uv(tex, f), Color32::WHITE);
+    };
+    if let Some(tex) = options[current].1 {
+        flag(p, tex, x, face.center().y);
+        x += 36.0;
+    }
+    let room = face.right() - 34.0 - x;
+    fit(p, pos2(x, face.center().y), Align2::LEFT_CENTER, label, text(16.0), WHITE, room);
+    let c = pos2(face.right() - 18.0, face.center().y);
+    let up = if open { -1.0 } else { 1.0 };
+    let tick = vec![c + vec2(-5.0, -2.5 * up), c + vec2(0.0, 2.5 * up), c + vec2(5.0, -2.5 * up)];
+    p.add(Shape::line(tick, Stroke::new(2.0, YELLOW)));
 
-fn loud(size: f32) -> Look {
-    Look { pad: 8.0, fill: YELLOW, ink: DEEP, line: YELLOW, font: display(size) }
+    let mut chosen = None;
+    let r = r.on_hover_cursor(egui::CursorIcon::PointingHand);
+    egui::Popup::menu(&r).width(rect.width()).gap(4.0).show(|ui| {
+        ui.spacing_mut().item_spacing.y = 2.0;
+        for (i, (label, tex)) in options.iter().enumerate() {
+            let size = vec2(ui.available_width().max(rect.width() - 16.0), 32.0);
+            let (row, o) = ui.allocate_exact_size(size, Sense::click());
+            o.widget_info(|| {
+                egui::WidgetInfo::selected(egui::Role::ListBoxOption, true, i == current, *label)
+            });
+            let hot = o.hovered() || o.has_focus();
+            let p = ui.painter();
+            let ink = if i == current {
+                p.rect_filled(row, 0.0, YELLOW);
+                DEEP
+            } else {
+                if hot {
+                    p.rect_filled(row, 0.0, BLUE);
+                }
+                WHITE
+            };
+            let mut x = row.left() + 10.0;
+            if let Some(tex) = tex {
+                flag(p, tex, x, row.center().y);
+                x += 36.0;
+            }
+            let room = row.right() - 8.0 - x;
+            fit(p, pos2(x, row.center().y), Align2::LEFT_CENTER, label, text(16.0), ink, room);
+            if o.clicked() {
+                chosen = Some(i);
+            }
+        }
+    });
+    if !open {
+        r.on_hover_text(tip);
+    }
+    chosen.filter(|c| *c != current)
 }
 
 impl App {
@@ -90,6 +199,7 @@ impl App {
 
     fn header(&mut self, ui: &mut Ui, rect: Rect) {
         let s = self.s();
+        theme::shadow(ui.painter(), rect, 4, 18, 160);
         ui.painter().rect_filled(rect, 0.0, DEEP);
         let p = ui.painter().clone();
         let left = pos2(rect.left() + MARGIN, rect.center().y);
@@ -100,7 +210,7 @@ impl App {
         let wide = |label: &str| p.layout_no_wrap(label.into(), display(24.0), WHITE).size().x;
         let labels = KINDS.map(|k| s.tab(k).to_uppercase());
         let total: f32 = labels.iter().map(|l| wide(l) + 36.0).sum();
-        let room = rect.right() - MARGIN - 302.0 - 16.0 - x;
+        let room = rect.right() - MARGIN - 328.0 - 16.0 - x;
         let font = display(24.0 * (room / total).min(1.0));
         for (kind, label) in KINDS.into_iter().zip(labels) {
             let w = (wide(&label) + 36.0) * (room / total).min(1.0);
@@ -112,7 +222,7 @@ impl App {
             r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &label));
             let active = self.page == Page::Voices(kind);
             let ink = if active {
-                p.rect_filled(tab, 0.0, YELLOW);
+                theme::fade(&p, tab, loud(0.0).top, loud(0.0).bottom);
                 DEEP
             } else if r.hovered() || r.has_focus() {
                 p.rect_filled(tab, 0.0, BLUE);
@@ -126,34 +236,19 @@ impl App {
             }
         }
 
-        let row = rect.shrink2(vec2(MARGIN, 18.0));
-        let combo = Rect::from_min_max(pos2(row.right() - 170.0, row.top()), row.max);
-        let folders = Rect::from_min_size(combo.left_top() - vec2(132.0, 0.0), vec2(120.0, 36.0));
+        let row = rect.shrink2(vec2(MARGIN, 16.0));
+        let combo = Rect::from_min_max(pos2(row.right() - 196.0, row.top()), row.max);
+        let folders = Rect::from_min_size(combo.left_top() - vec2(132.0, 0.0), vec2(120.0, 40.0));
         let look = if self.page == Page::Folders { loud(20.0) } else { quiet() };
         if button(ui, folders, s.t("folders"), look, true).clicked() {
             self.page = Page::Folders;
             self.notice = None;
         }
-        let current = self.cfg.ui_lang.clone();
-        let mut chosen = None;
-        ui.scope_builder(UiBuilder::new().max_rect(combo), |ui| {
-            ui.spacing_mut().interact_size.y = combo.height();
-            egui::ComboBox::from_id_salt("ui_lang")
-                .width(combo.width())
-                .height(420.0)
-                .selected_text(&i18n::get(&current).endonym)
-                .show_ui(ui, |ui| {
-                    for lang in UI_LANGS {
-                        if ui.selectable_label(lang == current, &i18n::get(lang).endonym).clicked() {
-                            chosen = Some(lang);
-                        }
-                    }
-                })
-                .response
-                .on_hover_text(s.t("ui_lang"));
-        });
-        if let Some(lang) = chosen {
-            self.set_ui_lang(ui.ctx(), lang);
+        let options = UI_LANGS.map(|l| (i18n::get(l).endonym.as_str(), self.art.flag(l)));
+        let current = UI_LANGS.iter().position(|l| *l == self.cfg.ui_lang).unwrap_or(0);
+        let chosen = dropdown(ui, combo, "ui_lang", s.t("ui_lang"), &options, current);
+        if let Some(i) = chosen {
+            self.set_ui_lang(ui.ctx(), UI_LANGS[i]);
         }
     }
 
@@ -218,12 +313,14 @@ impl App {
         let pick = self.picks.get(&kind).and_then(|p| p.get(slot)).cloned();
         let reel = self.reel(kind, slot, i, now);
         let kept = self.is_kept(kind, slot);
-        let foot = if big { 178.0 } else { 62.0 };
+        let foot = if big { 190.0 } else { 62.0 };
         let scene = rect.with_max_y(rect.bottom() - foot);
+        let cut = if big { 18.0 } else { 14.0 };
+        theme::shadow(ui.painter(), rect, 6, 20, 150);
         let p = ui.painter_at(rect);
 
         // fondo: la bandera del idioma que tocó, o el rodillo girando
-        p.rect_filled(rect, 0.0, NAVY);
+        theme::plate(&p, rect, cut, NAVY, DEEP, Stroke::NONE);
         let phase = i as f32 * 1.7;
         let clip = ui.painter_at(scene);
         match (&reel, &pick) {
@@ -233,16 +330,16 @@ impl App {
                     let lang = VOICE_LANGS[(turn as usize + k + i * 3) % 9];
                     let y = (turn.fract() - k as f32) * scene.height();
                     if let Some(tex) = self.art.flag(lang) {
-                        theme::flag(&clip, tex, scene.translate(vec2(0.0, y)), phase, 0.85);
+                        theme::flag(&clip, tex, scene.translate(vec2(0.0, y)), scene, cut, phase);
                     }
                 }
             }
             (_, Some(pick)) => {
                 if let Some(tex) = self.art.flag(&pick.lang) {
-                    theme::flag(&clip, tex, scene, phase, 1.0);
+                    theme::flag(&clip, tex, scene, scene, cut, phase);
                 }
             }
-            _ => theme::fade(&clip, scene, BLUE, NAVY),
+            _ => theme::plate(&clip, rect, cut, theme::mix(BLUE, LINE, 0.3), DEEP, Stroke::NONE),
         }
 
         // personaje
@@ -281,9 +378,12 @@ impl App {
             clip.image(tex.id(), Rect::from_center_size(at, size), uv, tint);
         }
 
+        // la escena se hunde en el pie en vez de cortarse de golpe
+        let depth = if big { 70.0 } else { 34.0 };
+        theme::fade(&clip, scene.with_min_y(scene.bottom() - depth), alpha(DEEP, 0), DEEP);
+
         // pie con los textos
         let foot_rect = rect.with_min_y(scene.bottom());
-        p.rect_filled(foot_rect, 0.0, if big { DEEP } else { alpha(DEEP, 235) });
         let x = rect.left() + 14.0;
         let w = rect.width() - 28.0;
         let who = if big { s.voice(slot) } else { s.npc(slot) };
@@ -302,7 +402,7 @@ impl App {
                 let line = s.with("sounds_like", &s.voice(voice));
                 fit(&p, pos2(x, foot_rect.top() + 76.0), Align2::LEFT_TOP, &line, text(16.0), MUTED, w);
             }
-            let row = Rect::from_min_size(pos2(x, rect.bottom() - 74.0), vec2(w, 30.0));
+            let row = Rect::from_min_size(pos2(x, rect.bottom() - 86.0), vec2(w, 34.0));
             self.mode_menu(ui, row, slot);
         } else {
             fit(&p, pos2(x, foot_rect.top() + 9.0), Align2::LEFT_TOP, &who, text(16.0), WHITE, w);
@@ -312,9 +412,9 @@ impl App {
         if pick.is_some() && !spinning {
             let label = s.t(if kept { "kept" } else { "keep" });
             let r = if big {
-                Rect::from_min_size(pos2(x, rect.bottom() - 36.0), vec2(w, 28.0))
+                Rect::from_min_size(pos2(x, rect.bottom() - 46.0), vec2(w, 34.0))
             } else {
-                Rect::from_min_size(rect.right_top() + vec2(-38.0, 8.0), vec2(30.0, 30.0))
+                Rect::from_min_size(rect.right_top() + vec2(-42.0, 8.0), vec2(34.0, 34.0))
             };
             if keep_button(ui, r, label, kept, big, (kind.key(), slot))
                 .on_hover_text(s.t("keep_tip"))
@@ -331,10 +431,12 @@ impl App {
             _ => 0.0,
         };
         if flash > 0.0 {
-            p.rect_filled(rect, 0.0, alpha(WHITE, (flash * 170.0) as u8));
+            let light = alpha(WHITE, (flash * 170.0) as u8);
+            theme::plate(p, rect, cut, light, light, Stroke::NONE);
         }
         let (width, color) = if kept { (3.0, YELLOW) } else { (1.0, LINE) };
-        p.rect_stroke(rect, 0.0, Stroke::new(width, color), StrokeKind::Inside);
+        let edge = theme::plate_points(rect.shrink(width / 2.0), cut);
+        p.add(Shape::closed_line(edge, Stroke::new(width, color)));
     }
 
     fn mode_menu(&mut self, ui: &mut Ui, rect: Rect, slot: &str) {
@@ -344,24 +446,11 @@ impl App {
             (VoiceMode::Gender, "mode_gender"),
             (VoiceMode::Own, "mode_own"),
         ];
-        let mut mode = self.cfg.slot_modes.get(slot).copied().unwrap_or_default();
-        let before = mode;
-        let label = modes.iter().find(|(m, _)| *m == mode).unwrap().1;
-        ui.scope_builder(UiBuilder::new().max_rect(rect), |ui| {
-            ui.spacing_mut().interact_size.y = rect.height();
-            egui::ComboBox::from_id_salt(("mode", slot))
-                .width(rect.width())
-                .selected_text(s.t(label))
-                .show_ui(ui, |ui| {
-                    for (m, key) in modes {
-                        ui.selectable_value(&mut mode, m, s.t(key));
-                    }
-                })
-                .response
-                .on_hover_text(s.t("mode_tip"));
-        });
-        if mode != before {
-            self.cfg.slot_modes.insert(slot.to_string(), mode);
+        let mode = self.cfg.slot_modes.get(slot).copied().unwrap_or_default();
+        let current = modes.iter().position(|(m, _)| *m == mode).unwrap_or(0);
+        let options = modes.map(|(_, key)| (s.t(key), None));
+        if let Some(i) = dropdown(ui, rect, slot, s.t("mode_tip"), &options, current) {
+            self.cfg.slot_modes.insert(slot.to_string(), modes[i].0);
             self.cfg.save();
         }
     }
@@ -370,7 +459,8 @@ impl App {
 
     fn deck(&mut self, ui: &mut Ui, rect: Rect, kind: Kind) {
         let s = self.s();
-        ui.painter().rect_filled(rect, 0.0, DEEP);
+        theme::shadow(ui.painter(), rect, -4, 18, 160);
+        theme::fade(ui.painter(), rect, theme::mix(NAVY, DEEP, 0.35), DEEP);
         ui.painter().hline(rect.x_range(), rect.top(), Stroke::new(1.0, LINE));
         let inner = rect.shrink2(vec2(MARGIN, 18.0));
         let launch_w = (inner.width() * 0.37).clamp(350.0, 460.0);
@@ -427,15 +517,27 @@ impl App {
         });
         let hot = resp.hovered() || resp.has_focus();
         let p = ui.painter();
+        // encendida sobresale; apagada queda hundida, oscura y tachada
+        let r = if on && !resp.is_pointer_button_down_on() { r } else { r.translate(vec2(0.0, 2.0)) };
+        if on {
+            theme::shadow(p, r, 3, 8, 150);
+        }
         if let Some(tex) = self.art.flag(lang) {
-            let tint = Color32::from_gray(if on { 255 } else { 60 });
+            let tint = Color32::from_gray(if on { 255 } else { 55 });
             p.image(tex.id(), r, theme::cover_uv(tex, r), tint);
         }
-        if !on {
+        if on {
+            let shine = r.with_max_y(r.top() + r.height() * 0.45);
+            theme::fade(p, shine, alpha(WHITE, 60), alpha(WHITE, 0));
+        } else {
             p.line_segment([r.left_bottom(), r.right_top()], Stroke::new(3.0, theme::RED));
         }
-        let line = if hot { Stroke::new(3.0, YELLOW) } else { Stroke::new(1.0, LINE) };
-        p.rect_stroke(r, 0.0, line, StrokeKind::Outside);
+        let line = match (hot, on) {
+            (true, _) => Stroke::new(3.0, YELLOW),
+            (_, true) => Stroke::new(1.5, WHITE),
+            _ => Stroke::new(1.0, BLUE),
+        };
+        p.rect_stroke(r, 2.0, line, StrokeKind::Outside);
         resp.clicked()
     }
 
@@ -445,19 +547,27 @@ impl App {
         let ready = self.ready(None);
         let ctx = ui.ctx().clone();
 
-        let main = Rect::from_min_size(rect.min, vec2(rect.width(), 70.0));
+        let main = Rect::from_min_size(rect.min, vec2(rect.width(), 74.0));
         let label = s.t(if busy { "going" } else { "go_all" }).to_uppercase();
-        if button(ui, main, &label, Look { pad: 56.0, ..loud(38.0) }, ready && !busy).clicked() {
+        let look = Look { pad: 64.0, ..loud(38.0) };
+        if button(ui, main, &label, look, ready && !busy).clicked() {
             self.randomize(&ctx, None);
         }
-        if ready && !busy {
-            theme::hazard(ui.painter(), main.with_max_x(main.left() + 44.0), 1.0);
-            theme::hazard(ui.painter(), main.with_min_x(main.right() - 44.0), -1.0);
+        // franjas de peligro a los lados; mientras sortea corren por todo el botón
+        let p = ui.painter();
+        let side = main.with_max_y(main.bottom() - LIP).shrink2(vec2(0.0, 7.0));
+        if busy {
+            let shift = ui.input(|i| i.time * 1.6).fract() as f32;
+            theme::hazard(p, side.shrink2(vec2(12.0, 0.0)), 1.0, shift, alpha(YELLOW, 46));
+            fit(p, side.center(), Align2::CENTER_CENTER, &label, display(38.0), YELLOW, main.width() - 128.0);
+        } else if ready {
+            theme::hazard(p, Rect::from_min_size(side.min + vec2(14.0, 0.0), vec2(40.0, side.height())), 1.0, 1.0, DEEP);
+            let at = pos2(side.right() - 54.0, side.top());
+            theme::hazard(p, Rect::from_min_size(at, vec2(40.0, side.height())), -1.0, 1.0, DEEP);
         }
 
         // el código, como en el brazalete
-        let y = main.bottom() + 24.0;
-        let p = ui.painter();
+        let y = main.bottom() + 22.0;
         let dirs = |k: &Key| match k {
             Key::ArrowUp => vec2(0.0, -1.0),
             Key::ArrowDown => vec2(0.0, 1.0),
@@ -472,10 +582,10 @@ impl App {
         let x = rect.left() + 164.0;
         fit(p, pos2(x, y), Align2::LEFT_CENTER, s.t("code"), text(15.0), MUTED, rect.right() - x);
 
-        let row = Rect::from_min_max(pos2(rect.left(), rect.bottom() - 36.0), rect.max);
+        let row = Rect::from_min_max(pos2(rect.left(), rect.bottom() - 40.0), rect.max);
         let n = if cfg!(windows) { 3.0 } else { 2.0 };
         let w = (row.width() - 10.0 * (n - 1.0)) / n;
-        let cell = |i: f32| Rect::from_min_size(row.min + vec2(i * (w + 10.0), 0.0), vec2(w, 36.0));
+        let cell = |i: f32| Rect::from_min_size(row.min + vec2(i * (w + 10.0), 0.0), vec2(w, 40.0));
         let only = s.with("go_one", s.tab(kind));
         if button(ui, cell(0.0), &only, quiet(), self.ready(Some(kind)) && !busy).clicked() {
             self.randomize(&ctx, Some(kind));
@@ -536,8 +646,9 @@ impl App {
         let dir = dir.map(|d| d.display().to_string());
         let ok = dir.is_some();
         let p = ui.painter();
-        p.rect_filled(row, 0.0, alpha(DEEP, 225));
-        let mark = Rect::from_min_size(row.min, vec2(8.0, row.height()));
+        theme::shadow(p, row, 4, 14, 130);
+        theme::plate(p, row, 14.0, alpha(NAVY, 245), alpha(DEEP, 245), Stroke::new(1.0, BLUE));
+        let mark = Rect::from_min_max(row.min + vec2(0.0, 14.0), pos2(row.left() + 7.0, row.bottom()));
         let missing = if kind.is_none() { theme::RED } else { BLUE };
         p.rect_filled(mark, 0.0, if ok { theme::GREEN } else { missing });
         let x = row.left() + 26.0;
@@ -595,12 +706,9 @@ fn keep_button(
         .interact(rect, ui.scope_id().with(("keep", id)), Sense::click())
         .on_hover_cursor(egui::CursorIcon::PointingHand);
     r.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, kept, label));
-    let hot = r.hovered() || r.has_focus();
-    let (fill, ink) = if kept { (YELLOW, DEEP) } else { (alpha(NAVY, 235), WHITE) };
-    let p = ui.painter();
-    p.rect_filled(rect, 0.0, fill);
-    let line = Stroke::new(if hot { 2.0 } else { 1.0 }, if hot { YELLOW } else { LINE });
-    p.rect_stroke(rect, 0.0, line, StrokeKind::Inside);
+    let look = if kept { loud(16.0) } else { quiet() };
+    let rect = key_face(ui, rect, &r, &look, true);
+    let (p, ink) = (ui.painter(), look.ink);
     if with_text {
         let wide = p.layout_no_wrap(label.into(), text(16.0), ink).size().x;
         let start = rect.center().x - (wide + 20.0) / 2.0;
@@ -623,11 +731,14 @@ fn switch(ui: &mut Ui, on: &mut bool, label: &str) -> bool {
     let t = ui.ctx().animate_bool(r.id, *on);
     let track = Rect::from_min_size(pos2(rect.left(), rect.center().y - 10.0), vec2(42.0, 20.0));
     let p = ui.painter();
-    p.rect_filled(track, 0.0, if *on { YELLOW } else { NAVY });
     let hot = r.hovered() || r.has_focus();
-    p.rect_stroke(track, 0.0, Stroke::new(1.0, if hot { WHITE } else { LINE }), StrokeKind::Inside);
-    let knob = pos2(egui::lerp(track.left() + 11.0..=track.right() - 11.0, t), track.center().y);
-    p.rect_filled(Rect::from_center_size(knob, vec2(14.0, 12.0)), 0.0, if *on { DEEP } else { MUTED });
+    let fill = |c: Color32| theme::mix(Color32::from_rgb(9, 23, 50), c, t);
+    let line = if hot { WHITE } else { theme::mix(LINE, YELLOW, t) };
+    theme::plate(p, track, 6.0, fill(loud(0.0).bottom), fill(loud(0.0).top), Stroke::new(1.0, line));
+    let x = egui::lerp(track.left() + 11.0..=track.right() - 11.0, t);
+    let knob = Rect::from_center_size(pos2(x, track.center().y), vec2(16.0, 14.0));
+    theme::shadow(p, knob, 1, 4, 140);
+    theme::plate(p, knob, 4.0, WHITE, Color32::from_rgb(178, 194, 222), Stroke::NONE);
     p.galley(pos2(rect.left() + 52.0, rect.center().y - galley.size().y / 2.0), galley, WHITE);
     r.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
 }
