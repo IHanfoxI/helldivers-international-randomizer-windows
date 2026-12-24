@@ -1,0 +1,4 @@
+/target
+randomizer_config.json
+randomizer_crash.log
+__pycache__/
