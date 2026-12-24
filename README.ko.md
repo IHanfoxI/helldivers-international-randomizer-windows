@@ -7,29 +7,44 @@
 
 ---
 
+<p align="center"><img src="docs/screenshots/helldivers.png" alt="Helldivers International Randomizer" width="900"></p>
+
 ## 🎮 기능
 
 > **필수 모드:** 이 앱은 단독으로 작동하지 않습니다. 먼저 [Nexus Mods에서 Helldivers International을 다운로드하고 설치하세요](https://www.nexusmods.com/helldivers2/mods/14183). 게임 내 9개 언어에는 메인 파일을, 러시아어 또는 한국어 음성에는 같은 페이지의 **Fandubs** 파일을 사용하세요. 설치된 모드 폴더를 선택하고, Arsenal을 사용하지 않는 경우 다운로드한 압축 파일을 먼저 풀어 주세요. Randomizer에는 모드와 오디오가 포함되어 있지 않습니다.
 
 네 개의 헬다이버 음성 슬롯에 음성 종류와 언어를 무작위로 지정하고 Helldivers 2의 data 폴더에 patch 파일을 씁니다. 게임 내 9개 언어를 지원하며, 선택한 모드에 포함된 경우 러시아어와 한국어 팬더빙도 사용할 수 있습니다.
 
-같은 페이지의 **Ship & Air** 및 **Mission** 파일도 랜덤화할 수 있습니다. 각 캐릭터(이글-1, 펠리컨-1, 승무원, SEAF 병사, 민간인)에 무작위 언어가 지정됩니다. 이 두 폴더는 선택 사항입니다. SEAF 병사는 역할과 성별(분대장, 의무병, 특기병, 병사)마다, 민간인은 성별마다 언어가 지정됩니다. 이를 위해서는 Mission 파일 버전 11 이상이 필요합니다.
+같은 페이지의 **Ship & Air** 및 **Mission** 파일도 랜덤화할 수 있습니다. 각 캐릭터(이글-1, 펠리컨-1, 버자드, 승무원, SEAF 병사, 민간인)에 무작위 언어가 지정됩니다. 이 두 폴더는 선택 사항입니다. SEAF 병사는 역할과 성별(분대장, 의무병, 특기병, 병사)마다, 민간인은 성별마다 언어가 지정됩니다. 이를 위해서는 Mission 파일 버전 11 이상이 필요합니다.
+
+## ✨ 주요 기능
+
+- 헬다이버, 승무원, 항공기, SEAF 역할마다 카드가 있고, 배정된 언어의 국기가 표시됩니다.
+- 게임과 모드를 자동으로 찾고, 찾은 것과 빠진 것을 알려 줍니다.
+- 국기를 클릭하면 해당 언어를 추첨에서 뺄 수 있습니다.
+- 마음에 드는 목소리는 **유지**를 누르면 다음 추첨에서도 그대로 유지됩니다.
+- **무작위 목소리 제거**를 누르면 모드 관리자의 설정으로 돌아갑니다.
+- 방향키로 스트라타젬 코드를 입력해 랜덤화할 수도 있습니다.
+- 11개 언어 인터페이스.
+
+<table>
+<tr><td width="50%" align="center"><img src="docs/screenshots/ship-air.png" alt="함선 및 항공"><br><b>함선 및 항공</b></td><td width="50%" align="center"><img src="docs/screenshots/mission.png" alt="임무"><br><b>임무</b></td></tr>
+<tr><td width="50%" align="center"><img src="docs/screenshots/folders.png" alt="폴더"><br><b>폴더</b></td><td width="50%" align="center"><img src="docs/screenshots/languages.png" alt="11개 언어 인터페이스"><br><b>11개 언어 인터페이스</b></td></tr>
+</table>
 
 ## 🚀 설치 및 사용
 
 1. 위 버튼에서 **HelldiversInternational-Randomizer.exe**를 다운로드합니다.
-2. **manifest.json**이 들어 있는 모드 폴더를 선택합니다. 원하면 Ship & Air와 Mission 폴더도 선택합니다.
-3. **bundles.nxa**가 들어 있는 Helldivers 2 **data** 폴더를 선택합니다.
-4. 옵션을 설정하고 **모두 랜덤화**를 누르거나, 아래 버튼으로 모드 하나만 랜덤화합니다. 나머지는 이전 결과를 유지합니다.
+2. 앱을 열면 게임과 모드를 자동으로 찾습니다. 빠진 것이 있으면 **폴더**에서 **자동으로 찾기**를 누르거나 직접 폴더를 선택하세요.
+3. 추첨할 언어를 고르고 **모두 무작위**를 누릅니다. 각 섹션에서 해당 모드만 랜덤화하거나, 캐릭터의 **유지**를 눌러 목소리를 유지할 수 있습니다.
+4. 게임을 실행합니다. 원래 설정으로 돌아가려면 **무작위 목소리 제거**를 사용하세요.
 
 Arsenal에서 메인 모드를 다시 배포하거나 업데이트했다면 Randomizer를 다시 실행하세요.
 
 ## 🛡️ 소스 및 빌드
 
-실행 파일은 이 저장소의 Python 소스를 GitHub Actions로 빌드합니다. Windows 실행 smoke test가 통과했습니다. 게임 오디오는 포함되지 않으며, 실행할 때 설치된 모드를 읽고 patch 파일을 씁니다.
+이 앱은 Rust로 작성되었으며 GitHub Actions가 이 저장소에서 빌드합니다. 게임 오디오는 포함되지 않으며, 설치된 모드를 읽고 patch 파일을 씁니다.
 
-빌드는 Python 3.12와 PyInstaller를 사용합니다. 오디오 파서는 공개 저장소의 고정 커밋 **c408a44**에서 가져옵니다. 게임 파일은 포함되지 않습니다.
+**SHA-256:** 89B21B8C1AF11BB852C4F2AAE0B0FCF4B7E1276D49038C1207206E71C98A822F
 
-**SHA-256:** 383D39113C261555AD412F06D26C8F9C6F795FB662CDCABF8444AC8F55626A70
-
-[소스 코드](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/randomizer_gui.py) · [빌드 workflow](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml) · [성공한 Windows 빌드](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/actions/runs/36292827602)
+[소스 코드](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/tree/main/src) · [빌드 workflow](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml)
