@@ -1,6 +1,6 @@
 [package]
 name = "hdi-randomizer"
-version = "2.1.0"
+version = "2.1.1"
 edition = "2024"
 description = "Randomizer for the Helldivers International voice mods"
 publish = false
@@ -19,7 +19,7 @@ path = "src/bin/cli.rs"
 
 [features]
 default = ["gui"]
-gui = ["dep:eframe", "dep:rfd", "dep:image", "dep:open", "dep:sys-locale"]
+gui = ["dep:eframe", "dep:rfd", "dep:image", "dep:sys-locale"]
 
 [dependencies]
 anyhow = "1"
@@ -29,7 +29,6 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"], optional = true }
 rfd = { version = "0.18", optional = true }
-open = { version = "5", optional = true }
 sys-locale = { version = "0.3", optional = true }
 
 # En Windows se dibuja con DirectX 12, que todo el que corre Helldivers 2 tiene;

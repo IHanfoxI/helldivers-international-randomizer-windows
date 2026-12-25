@@ -259,21 +259,15 @@ impl App {
                 pos2(rect.right() - PAD, rect.bottom() - PAD),
             );
             let half = (foot.width() - 12.0) / 2.0;
-            let play = n.play && button(ui, foot.with_max_x(foot.left() + half), s.t("play"),
-                quiet(), true).clicked();
             let ok = button(ui, foot.with_min_x(foot.right() - half), &s.t("got_it").to_uppercase(),
                 loud(24.0), true);
             if ui.memory(|m| m.focused().is_none()) {
                 ok.request_focus();
             }
-            (play, ok.clicked())
+            ok.clicked()
         });
-        let (play, ok) = shown.inner;
-        if play || ok || shown.should_close() {
+        if shown.inner || shown.should_close() {
             n.open = false;
-        }
-        if play {
-            self.play();
         }
     }
 
@@ -713,7 +707,7 @@ impl App {
         fit(p, pos2(x, y), Align2::LEFT_CENTER, s.t("code"), text(15.0), MUTED, rect.right() - x);
 
         let row = Rect::from_min_max(pos2(rect.left(), rect.bottom() - 40.0), rect.max);
-        let w = (row.width() - 20.0) / 3.0;
+        let w = (row.width() - 10.0) / 2.0;
         let cell = |i: f32| Rect::from_min_size(row.min + vec2(i * (w + 10.0), 0.0), vec2(w, 40.0));
         let only = s.with("go_one", s.tab(kind));
         if button(ui, cell(0.0), &only, quiet(), self.ready(Some(kind)) && !busy).clicked() {
@@ -722,9 +716,6 @@ impl App {
         let drawn = !self.picks.is_empty();
         if button(ui, cell(1.0), s.t("undo"), quiet(), drawn && !busy).clicked() {
             self.undo();
-        }
-        if button(ui, cell(2.0), s.t("play"), quiet(), !busy).clicked() {
-            self.play();
         }
     }
 
