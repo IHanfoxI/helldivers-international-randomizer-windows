@@ -2,7 +2,6 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::SystemTime;
 
 use crate::mods::{self, Kind};
@@ -72,29 +71,6 @@ pub fn find_game() -> Option<PathBuf> {
         })
         .map(|lib| lib.join("steamapps").join("common").join("Helldivers 2").join("data"))
         .find(|d| is_game_dir(d))
-}
-
-const GAME_URL: &str = "steam://rungameid/553850";
-const FLATPAK_STEAM: &str = ".var/app/com.valvesoftware.Steam";
-
-/// Cómo abrir el juego en Linux. Se llama a Steam directo porque `xdg-open`
-/// depende de que el escritorio tenga registrado `steam://`, y no siempre está.
-/// `None`: no hay Steam a la vista.
-pub fn play_command(game_dir: &Path) -> Option<Command> {
-    let native = std::env::var_os("PATH")
-        .is_some_and(|p| std::env::split_paths(&p).any(|d| d.join("steam").is_file()));
-    let flatpak = home().is_some_and(|h| h.join(FLATPAK_STEAM).is_dir());
-    let mut cmd = if flatpak && (!native || game_dir.to_string_lossy().contains(FLATPAK_STEAM)) {
-        let mut cmd = Command::new("flatpak");
-        cmd.args(["run", "com.valvesoftware.Steam"]);
-        cmd
-    } else if native {
-        Command::new("steam")
-    } else {
-        return None;
-    };
-    cmd.arg(GAME_URL);
-    Some(cmd)
 }
 
 /// La carpeta de descargas según el escritorio: en Linux cambia de nombre con

@@ -47,7 +47,7 @@ Se atualizar ou implantar novamente o mod principal pelo Arsenal, execute o Rand
 
 O aplicativo é escrito em Rust e compilado pelo GitHub Actions a partir deste repositório. Não inclui áudio do jogo: ele lê o mod instalado e grava os arquivos patch.
 
-**SHA-256 (Windows):** BA077CB81EE4C2A259141B451953990EC4BE50C011922684D8735A090F5736D4
+**SHA-256 (Windows):** D92A978F82C5BD4D71B08F99876BB9996D60C9228E59F9A49AC5BA60EC8FD73C
 
 **SHA-256 (Linux):** DABDD9B3B388DD8CF60CF125ADC67711C47D0E7711256E99A4F9417978A4BEC2
 

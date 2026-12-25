@@ -2,7 +2,6 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::PathBuf;
-use std::process::Stdio;
 use std::sync::mpsc::{channel, Receiver};
 
 use eframe::egui::{self, Color32, Key};
@@ -31,8 +30,6 @@ pub struct Notice {
     pub tone: Tone,
     /// Lo que se buscó y si apareció.
     pub found: Vec<(&'static str, bool)>,
-    /// Ofrece abrir el juego.
-    pub play: bool,
     /// Se muestra como ventana emergente; al cerrarla queda la línea de abajo.
     pub open: bool,
 }
@@ -132,7 +129,7 @@ impl App {
 
     pub fn say(&mut self, text: impl Into<String>, tone: Tone) {
         self.notice =
-            Some(Notice { text: text.into(), tone, found: Vec::new(), play: false, open: true });
+            Some(Notice { text: text.into(), tone, found: Vec::new(), open: true });
     }
 
     /// Muestra lo que está sonando ahora según la carpeta del juego.
@@ -186,7 +183,7 @@ impl App {
             false => ("auto_none", Tone::Warn),
         };
         let text = s.t(text).to_string();
-        self.notice = Some(Notice { text, tone, found, play: false, open: true });
+        self.notice = Some(Notice { text, tone, found, open: true });
     }
 
     pub fn mod_name(&self, kind: Kind) -> &'static str {
@@ -479,21 +476,6 @@ impl App {
         }
     }
 
-    pub fn play(&mut self) {
-        let cmd = if cfg!(windows) { None } else { detect::play_command(&self.cfg.game_dir) };
-        let opened = match cmd {
-            // Steam puede quedar corriendo como hijo nuestro: el hilo lo espera
-            // para no dejar un proceso zombi.
-            Some(mut cmd) => cmd.stdout(Stdio::null()).stderr(Stdio::null()).spawn().map(|mut c| {
-                std::thread::spawn(move || c.wait());
-            }),
-            None => open::that("steam://run/553850"),
-        };
-        if let Err(e) = opened {
-            self.say(e.to_string(), Tone::Bad);
-        }
-    }
-
     fn tick(&mut self, ctx: &egui::Context) {
         let now = ctx.input(|i| i.time);
         if let Some(rx) = &self.worker
@@ -524,9 +506,6 @@ impl App {
             if landing.is_some_and(|t| now - t > 11.0 * LAND_STEP + 1.0) {
                 self.spin = None;
                 self.say(self.s().t("done"), Tone::Good);
-                if let Some(n) = &mut self.notice {
-                    n.play = true;
-                }
             }
             ctx.request_repaint();
         }
