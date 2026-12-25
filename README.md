@@ -52,3 +52,18 @@ The app is written in Rust and built from this repository by GitHub Actions. It 
 **SHA-256 (Linux):** DABDD9B3B388DD8CF60CF125ADC67711C47D0E7711256E99A4F9417978A4BEC2
 
 [Source code](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/tree/main/src) · [Build workflow](https://github.com/IHanfoxI/helldivers-international-randomizer-windows/blob/main/.github/workflows/build-randomizer.yml)
+
+## ✍️ Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+**Status:** application pending. Current releases are not signed yet.
+
+- **Committers and reviewers:** [IHanfoxI](https://github.com/IHanfoxI)
+- **Approvers:** [IHanfoxI](https://github.com/IHanfoxI)
+
+**Privacy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+## 📄 License
+
+The source code is released under the [MIT License](LICENSE). This does not cover third-party material: the fonts are under the [SIL Open Font License](assets/fonts/OFL.txt) and the flags under [their own MIT license](assets/ui/FLAGS-LICENSE.txt). The character artwork is fan art based on Helldivers 2; Helldivers and its characters belong to their respective owners.
