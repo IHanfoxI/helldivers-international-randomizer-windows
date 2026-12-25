@@ -47,7 +47,7 @@ Si vous redéployez ou mettez à jour le mod principal dans Arsenal, relancez le
 
 L’application est écrite en Rust et compilée par GitHub Actions à partir de ce dépôt. Elle ne contient aucun audio du jeu : elle lit le mod installé et écrit les fichiers patch.
 
-**SHA-256 (Windows):** BA077CB81EE4C2A259141B451953990EC4BE50C011922684D8735A090F5736D4
+**SHA-256 (Windows):** D92A978F82C5BD4D71B08F99876BB9996D60C9228E59F9A49AC5BA60EC8FD73C
 
 **SHA-256 (Linux):** DABDD9B3B388DD8CF60CF125ADC67711C47D0E7711256E99A4F9417978A4BEC2
 
