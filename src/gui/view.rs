@@ -571,7 +571,8 @@ impl App {
         }
         let now = self.picks.get(&kind).and_then(|p| p.get(slot)).filter(|_| current.is_some());
         let now = now.cloned();
-        let wide = rect.width();
+        // las fichas de Misión son angostas para el nombre, la bandera y el parlante
+        let wide = rect.width().max(270.0);
         let mut chosen = None;
         let mut listen = None;
         let open = egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&r));
