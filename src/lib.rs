@@ -6,6 +6,7 @@ pub mod draw;
 pub mod ledger;
 pub mod mods;
 pub mod patch;
+pub mod sample;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

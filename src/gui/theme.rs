@@ -327,3 +327,19 @@ pub fn padlock(painter: &Painter, c: Pos2, closed: bool, color: Color32) {
     line.extend([pos2(r - 2.0, top), pos2(r, top + 2.0), pos2(r, if closed { base } else { top + 4.0 })]);
     painter.add(Shape::line(line, Stroke::new(1.8, color)));
 }
+
+/// Parlante; mientras suena, un cuadrado para detenerlo.
+pub fn speaker(painter: &Painter, c: Pos2, playing: bool, color: Color32) {
+    if playing {
+        painter.rect_filled(Rect::from_center_size(c, vec2(11.0, 11.0)), 1.0, color);
+        return;
+    }
+    let at = |x: f32, y: f32| c + vec2(x, y);
+    painter.rect_filled(Rect::from_min_max(at(-8.0, -3.0), at(-4.0, 3.0)), 0.0, color);
+    let cone = vec![at(-5.0, -3.0), at(0.0, -7.0), at(0.0, 7.0), at(-5.0, 3.0)];
+    painter.add(Shape::convex_polygon(cone, color, Stroke::NONE));
+    for radius in [4.0, 8.0] {
+        let arc = (-4..=4).map(|i| at(0.0, 0.0) + egui::Vec2::angled(i as f32 * 0.22) * radius);
+        painter.add(Shape::line(arc.collect(), Stroke::new(1.6, color)));
+    }
+}
