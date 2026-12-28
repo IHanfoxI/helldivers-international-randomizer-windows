@@ -1,6 +1,7 @@
 mod app;
 mod config;
 mod i18n;
+mod sound;
 mod theme;
 mod view;
 

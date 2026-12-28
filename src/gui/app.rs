@@ -2,14 +2,15 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::PathBuf;
-use std::sync::mpsc::{channel, Receiver};
+use std::sync::mpsc::{channel, Receiver, TryRecvError};
 
 use eframe::egui::{self, Color32, Key};
 use hdi_core::ledger::{self, State};
-use hdi_core::{detect, draw, mods, Kind, Options, Pick, Picks, Problem, KINDS};
+use hdi_core::{detect, draw, mods, sample, Kind, Options, Pick, Picks, Problem, KINDS};
 
 use super::config::Config;
 use super::i18n::{self, Strings, VOICE_LANGS};
+use super::sound::Player;
 use super::theme::{self, Art};
 
 /// Código de Refuerzos: el que llama Helldivers nuevos.
@@ -68,6 +69,20 @@ pub struct Spin {
 
 type Outcome = anyhow::Result<BTreeMap<Kind, Picks>>;
 
+/// La muestra de voz que se pidió: qué voz es y en qué va.
+struct Sample {
+    kind: Kind,
+    slot: String,
+    pick: Pick,
+    stage: Stage,
+}
+
+enum Stage {
+    Loading(Receiver<anyhow::Result<Vec<u8>>>),
+    /// Hasta cuándo suena.
+    Playing(f64),
+}
+
 pub struct App {
     pub cfg: Config,
     pub art: Art,
@@ -84,6 +99,11 @@ pub struct App {
     chosen: VecDeque<(Kind, String, Pick)>,
     worker: Option<Receiver<Outcome>>,
     done: Option<Outcome>,
+    sample: Option<Sample>,
+    player: Player,
+    /// Voz cruzada marcada en el menú de idioma abierto, y de qué ranura es:
+    /// se aplica recién al elegir el idioma.
+    pub cross: Option<(String, &'static str)>,
 }
 
 impl App {
@@ -108,6 +128,9 @@ impl App {
             chosen: VecDeque::new(),
             worker: None,
             done: None,
+            sample: None,
+            player: Player::default(),
+            cross: None,
         };
         if first_time {
             app.auto_find();
@@ -235,16 +258,16 @@ impl App {
     /// Idiomas que se pueden sortear en `kind`: los del juego y, solo para los
     /// Helldivers, los doblajes de fans que traiga el mod elegido.
     pub fn langs(&self, kind: Kind) -> Vec<&'static str> {
-        let voice = draw::VOICES[0];
-        let present = self
+        // el latino de fans solo existe en las voces de mujer: hay que mirar todas
+        let present: Vec<String> = self
             .cfg
             .dir(kind)
             .filter(|_| kind == Kind::Helldiver)
-            .map(|d| mods::langs_in(&d.join(voice).join(voice)))
+            .map(|d| draw::VOICES.iter().flat_map(|v| mods::langs_in(&d.join(v).join(v))).collect())
             .unwrap_or_default();
         VOICE_LANGS
             .into_iter()
-            .filter(|l| !matches!(*l, "ru" | "ko") || present.iter().any(|p| p == l))
+            .filter(|l| !matches!(*l, "ru" | "ko" | "la") || present.iter().any(|p| p == l))
             .collect()
     }
 
@@ -365,22 +388,56 @@ impl App {
         });
     }
 
-    /// Pone `lang` en una sola ranura, al tiro y sin tocar las demás. Queda
+    /// Qué quedaría en `slot` si se elige `lang` a mano. Con una voz cruzada
+    /// marcada es esa y ninguna otra; si no, la que ya tiene, si existe en ese
+    /// idioma, y si no otra de las que permite su menú.
+    pub fn pick_for(&self, kind: Kind, slot: &str, lang: &str) -> Option<Pick> {
+        let lang = lang.to_string();
+        if kind != Kind::Helldiver {
+            return Some(Pick { voice: None, lang });
+        }
+        let dir = self.cfg.dir(kind)?;
+        if let Some(voice) = self.crossed(slot) {
+            let pick = Pick { voice: Some(voice.to_string()), lang };
+            return pick.path(dir, slot).is_file().then_some(pick);
+        }
+        let mode = self.cfg.slot_modes.get(slot).copied().unwrap_or_default();
+        let voice = draw::voice_for(dir, slot, &lang, mode, self.voice_now(slot))?;
+        Some(Pick { voice: Some(voice.to_string()), lang })
+    }
+
+    fn voice_now(&self, slot: &str) -> Option<&str> {
+        self.picks.get(&Kind::Helldiver)?.get(slot)?.voice.as_deref()
+    }
+
+    pub fn crossed(&self, slot: &str) -> Option<&'static str> {
+        self.cross.as_ref().filter(|(s, _)| s == slot).map(|(_, voice)| *voice)
+    }
+
+    /// La voz a la que se le está eligiendo idioma en el menú de `slot`.
+    pub fn menu_voice(&self, slot: &str) -> &'static str {
+        let mode = self.cfg.slot_modes.get(slot).copied().unwrap_or_default();
+        let voices = mode.candidates(slot);
+        let find = |want: Option<&str>| voices.iter().find(|v| Some(**v) == want).copied();
+        self.crossed(slot)
+            .or_else(|| find(self.voice_now(slot)))
+            .or_else(|| find(Some(slot)))
+            .unwrap_or(draw::VOICES[0])
+    }
+
+    /// Los idiomas que se le pueden poner a mano a una ranura.
+    pub fn slot_langs(&self, kind: Kind, slot: &str) -> Vec<&'static str> {
+        let mut langs = self.langs(kind);
+        langs.retain(|l| self.pick_for(kind, slot, l).is_some());
+        langs
+    }
+
+    /// Pone `pick` en una sola ranura, al tiro y sin tocar las demás. Queda
     /// conservada, para que el próximo sorteo no la cambie.
-    pub fn choose_lang(&mut self, ctx: &egui::Context, kind: Kind, slot: &str, lang: &str) {
+    pub fn choose(&mut self, ctx: &egui::Context, kind: Kind, slot: &str, pick: Pick) {
         if self.drawing() {
             return;
         }
-        // Sigue con la voz que ya le tocó, salvo que su menú ya no la permita.
-        let voice = (kind == Kind::Helldiver).then(|| {
-            let mode = self.cfg.slot_modes.get(slot).copied().unwrap_or_default();
-            self.picks
-                .get(&kind)
-                .and_then(|p| p.get(slot)?.voice.clone())
-                .filter(|v| mode.candidates(slot).contains(&v.as_str()))
-                .unwrap_or_else(|| slot.to_string())
-        });
-        let pick = Pick { voice, lang: lang.to_string() };
         self.notice = None;
         self.spin = None;
         self.chosen.push_back((kind, slot.to_string(), pick));
@@ -460,6 +517,64 @@ impl App {
             None => s.with("err_write", &format!("{e:#}")),
         };
         self.say(text, Tone::Bad);
+    }
+
+    // -- muestras --
+
+    /// Toca una frase de esa voz; si ya está sonando, la corta.
+    pub fn listen(&mut self, ctx: &egui::Context, kind: Kind, slot: &str, pick: &Pick) {
+        let again = self.is_listening(kind, slot, pick);
+        self.player.stop();
+        self.sample = None;
+        let Some(dir) = self.cfg.dir(kind).filter(|_| !again) else { return };
+        let path = pick.path(dir, slot);
+        let (tx, rx) = channel();
+        self.sample = Some(Sample {
+            kind,
+            slot: slot.to_string(),
+            pick: pick.clone(),
+            stage: Stage::Loading(rx),
+        });
+        let (ctx, slot) = (ctx.clone(), slot.to_string());
+        std::thread::spawn(move || {
+            let _ = tx.send(sample::wav(&path, &slot));
+            ctx.request_repaint();
+        });
+    }
+
+    pub fn is_listening(&self, kind: Kind, slot: &str, pick: &Pick) -> bool {
+        self.sample.as_ref().is_some_and(|s| s.kind == kind && s.slot == slot && s.pick == *pick)
+    }
+
+    fn tick_sample(&mut self, ctx: &egui::Context) {
+        let now = ctx.input(|i| i.time);
+        let Some(sample) = &mut self.sample else { return };
+        match &sample.stage {
+            Stage::Loading(rx) => match rx.try_recv() {
+                Ok(Ok(wav)) => {
+                    let long = sample::seconds(&wav);
+                    sample.stage = Stage::Playing(now + long);
+                    ctx.request_repaint_after(std::time::Duration::from_secs_f64(long));
+                    if !self.player.play(wav) {
+                        self.sample = None;
+                        self.say(self.s().t("err_sound"), Tone::Bad);
+                    }
+                }
+                Ok(Err(e)) => {
+                    self.sample = None;
+                    match e.downcast_ref::<Problem>() {
+                        Some(_) => self.explain(&e),
+                        None => self.say(self.s().t("err_sound"), Tone::Bad),
+                    }
+                }
+                Err(TryRecvError::Empty) => {}
+                Err(TryRecvError::Disconnected) => self.sample = None,
+            },
+            Stage::Playing(until) if now >= *until => self.sample = None,
+            Stage::Playing(until) => {
+                ctx.request_repaint_after(std::time::Duration::from_secs_f64(until - now));
+            }
+        }
     }
 
     /// Si la ficha número `i` de `kind` sigue girando; si ya frenó en este
@@ -564,6 +679,7 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.tick(&ctx);
+        self.tick_sample(&ctx);
         self.read_code(&ctx);
         self.draw(ui);
     }

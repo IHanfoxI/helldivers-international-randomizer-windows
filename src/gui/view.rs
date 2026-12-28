@@ -130,6 +130,39 @@ fn small_flag(p: &egui::Painter, tex: &egui::TextureHandle, x: f32, y: f32) {
     p.image(tex.id(), f, theme::cover_uv(tex, f), Color32::WHITE);
 }
 
+/// Una opción de una lista desplegable. `spare` es lo que se deja libre a la
+/// derecha del texto.
+fn option_row(
+    ui: &mut Ui,
+    wide: f32,
+    label: &str,
+    tex: Option<&egui::TextureHandle>,
+    current: bool,
+    spare: f32,
+) -> (Rect, Response) {
+    let size = vec2(ui.available_width().max(wide - 16.0), 32.0);
+    let (row, o) = ui.allocate_exact_size(size, Sense::click());
+    o.widget_info(|| egui::WidgetInfo::selected(egui::Role::ListBoxOption, true, current, label));
+    let p = ui.painter();
+    let ink = if current {
+        p.rect_filled(row, 0.0, YELLOW);
+        DEEP
+    } else {
+        if o.contains_pointer() || o.has_focus() {
+            p.rect_filled(row, 0.0, BLUE);
+        }
+        WHITE
+    };
+    let mut x = row.left() + 10.0;
+    if let Some(tex) = tex {
+        small_flag(p, tex, x, row.center().y);
+        x += 36.0;
+    }
+    let room = row.right() - 8.0 - spare - x;
+    fit(p, pos2(x, row.center().y), Align2::LEFT_CENTER, label, text(16.0), ink, room);
+    (row, o)
+}
+
 /// La lista que se abre al hacer clic en `r`.
 fn menu(
     r: Response,
@@ -144,29 +177,7 @@ fn menu(
     egui::Popup::menu(&r).width(wide).gap(4.0).show(|ui| {
         ui.spacing_mut().item_spacing.y = 2.0;
         for (i, (label, tex)) in options.iter().enumerate() {
-            let size = vec2(ui.available_width().max(wide - 16.0), 32.0);
-            let (row, o) = ui.allocate_exact_size(size, Sense::click());
-            o.widget_info(|| {
-                egui::WidgetInfo::selected(egui::Role::ListBoxOption, true, Some(i) == current, *label)
-            });
-            let hot = o.hovered() || o.has_focus();
-            let p = ui.painter();
-            let ink = if Some(i) == current {
-                p.rect_filled(row, 0.0, YELLOW);
-                DEEP
-            } else {
-                if hot {
-                    p.rect_filled(row, 0.0, BLUE);
-                }
-                WHITE
-            };
-            let mut x = row.left() + 10.0;
-            if let Some(tex) = tex {
-                small_flag(p, tex, x, row.center().y);
-                x += 36.0;
-            }
-            let room = row.right() - 8.0 - x;
-            fit(p, pos2(x, row.center().y), Align2::LEFT_CENTER, label, text(16.0), ink, room);
+            let (_, o) = option_row(ui, wide, label, *tex, Some(i) == current, 0.0);
             if o.clicked() {
                 chosen = Some(i);
             }
@@ -486,7 +497,13 @@ impl App {
         } else {
             fit(&p, pos2(x, foot_rect.top() + 9.0), Align2::LEFT_TOP, &who, text(16.0), WHITE, w);
         }
-        if pick.is_some() && !spinning {
+        if let Some(pick) = pick.as_ref().filter(|_| !spinning) {
+            let at = if big { vec2(-42.0, 8.0) } else { vec2(-80.0, 8.0) };
+            let r = Rect::from_min_size(rect.right_top() + at, vec2(34.0, 34.0));
+            let playing = self.is_listening(kind, slot, pick);
+            if listen_button(ui, r, s.t("listen"), playing, (kind.key(), slot)).clicked() {
+                self.listen(ui.ctx(), kind, slot, pick);
+            }
             let label = s.t(if kept { "kept" } else { "keep" });
             let r = if big {
                 Rect::from_min_size(pos2(x, rect.bottom() - 46.0), vec2(w, 34.0))
@@ -539,6 +556,11 @@ impl App {
         let size = if kind == Kind::Helldiver { 32.0 } else { 22.0 };
         fit(p, rect.left_center() + vec2(8.0, 0.0), Align2::LEFT_CENTER, &label.to_uppercase(),
             display(size), ink, rect.width() - 34.0);
+        if self.crossed(slot).is_some()
+            && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&r))
+        {
+            self.cross = None;
+        }
         if !enabled {
             return;
         }
@@ -547,14 +569,95 @@ impl App {
         if !hot && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&r)) {
             return;
         }
-        let mut langs = self.langs(kind);
-        if self.cfg.dir(kind).is_some_and(|d| mods::has_random(d, slot)) {
-            langs.insert(0, mods::RANDOM);
+        let now = self.picks.get(&kind).and_then(|p| p.get(slot)).filter(|_| current.is_some());
+        let now = now.cloned();
+        // las fichas de Misión son angostas para el nombre, la bandera y el parlante
+        let wide = rect.width().max(270.0);
+        let mut chosen = None;
+        let mut listen = None;
+        let open = egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&r));
+        let r = r.on_hover_cursor(egui::CursorIcon::PointingHand);
+        // escuchar o marcar otra voz no cierra la lista
+        let popup = egui::Popup::menu(&r)
+            .width(wide)
+            .gap(4.0)
+            .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
+        popup.show(|ui| {
+            ui.spacing_mut().item_spacing.y = 2.0;
+            let mut langs = self.slot_langs(kind, slot);
+            if self.cfg.dir(kind).is_some_and(|d| mods::has_random(d, slot)) {
+                langs.insert(0, mods::RANDOM);
+            }
+            for lang in langs {
+                let Some(pick) = self.pick_for(kind, slot, lang) else { continue };
+                let is_now = now.as_ref() == Some(&pick);
+                let (row, o) =
+                    option_row(ui, wide, s.lang(lang), self.art.flag(lang), is_now, 30.0);
+                let playing = self.is_listening(kind, slot, &pick);
+                let ear = Rect::from_min_max(pos2(row.right() - 34.0, row.top()), row.max);
+                let id = ui.scope_id().with(("listen", lang));
+                if listen_icon(ui, ear, id, s.t("listen"), playing, is_now).clicked() {
+                    listen = Some(pick);
+                } else if o.clicked() {
+                    if !is_now {
+                        chosen = Some(pick);
+                    }
+                    ui.close();
+                }
+            }
+            if kind == Kind::Helldiver {
+                self.cross_voices(ui, slot);
+            }
+        });
+        if !open {
+            r.on_hover_text(s.t("lang_tip"));
         }
-        let options: Vec<_> = langs.iter().map(|l| (s.lang(l), self.art.flag(l))).collect();
-        let at = langs.iter().position(|l| Some(*l) == current);
-        if let Some(i) = menu(r, s.t("lang_tip"), &options, at) {
-            self.choose_lang(ui.ctx(), kind, slot, langs[i]);
+        if let Some(pick) = listen {
+            self.listen(ui.ctx(), kind, slot, &pick);
+        }
+        if let Some(pick) = chosen {
+            self.choose(ui.ctx(), kind, slot, pick);
+        }
+    }
+
+    /// Al pie de la lista de idiomas: con cuál de las cuatro voces se quiere
+    /// oír a este Helldiver. La lista de arriba pasa a ser la de esa voz.
+    fn cross_voices(&mut self, ui: &mut Ui, slot: &str) {
+        const CHIP: f32 = 28.0;
+        let s = self.s();
+        let width = ui.available_width();
+        let (area, _) = ui.allocate_exact_size(vec2(width, 32.0 + CHIP * 2.0 + 4.0), Sense::hover());
+        let p = ui.painter();
+        p.hline(area.x_range(), area.top() + 5.0, Stroke::new(1.0, LINE));
+        let (title, ink) = match self.crossed(slot) {
+            Some(_) => ("cross_next", YELLOW),
+            None => ("cross_title", MUTED),
+        };
+        fit(p, area.left_top() + vec2(4.0, 19.0), Align2::LEFT_CENTER, s.t(title), text(15.0), ink,
+            width - 8.0);
+        let voice = self.menu_voice(slot);
+        let w = (width - 4.0) / 2.0;
+        for (i, v) in draw::VOICES.into_iter().enumerate() {
+            let at = vec2((i % 2) as f32 * (w + 4.0), 32.0 + (i / 2) as f32 * (CHIP + 4.0));
+            let chip = Rect::from_min_size(area.min + at, vec2(w, CHIP));
+            let name = s.voice(v);
+            let r = ui
+                .interact(chip, ui.scope_id().with(("cross", v)), Sense::click())
+                .on_hover_cursor(egui::CursorIcon::PointingHand);
+            let on = v == voice;
+            r.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, &name));
+            let hot = r.hovered() || r.has_focus();
+            let (fill, ink) = match (on, hot) {
+                (true, _) => (YELLOW, DEEP),
+                (_, true) => (BLUE, WHITE),
+                _ => (alpha(BLUE, 90), WHITE),
+            };
+            let p = ui.painter();
+            theme::plate(p, chip, 5.0, fill, fill, Stroke::new(1.0, if hot { WHITE } else { LINE }));
+            fit(p, chip.center(), Align2::CENTER_CENTER, &name, text(15.0), ink, w - 12.0);
+            if r.clicked() {
+                self.cross = Some((slot.to_string(), v));
+            }
         }
     }
 
@@ -838,6 +941,40 @@ fn keep_button(
         theme::padlock(p, rect.center(), kept, ink);
     }
     r
+}
+
+/// Botón de la ficha para oír la voz que tiene puesta.
+fn listen_button(ui: &mut Ui, rect: Rect, label: &str, playing: bool, id: (&str, &str)) -> Response {
+    let r = ui
+        .interact(rect, ui.scope_id().with(("listen", id)), Sense::click())
+        .on_hover_cursor(egui::CursorIcon::PointingHand);
+    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, playing, label));
+    let look = if playing { loud(16.0) } else { quiet() };
+    let face = key_face(ui, rect, &r, &look, true);
+    theme::speaker(ui.painter(), face.center(), playing, look.ink);
+    r.on_hover_text(label)
+}
+
+/// Lo mismo, dentro de una fila de la lista de idiomas.
+fn listen_icon(
+    ui: &mut Ui,
+    rect: Rect,
+    id: egui::Id,
+    label: &str,
+    playing: bool,
+    on_yellow: bool,
+) -> Response {
+    let r = ui.interact(rect, id, Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand);
+    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, playing, label));
+    let hot = r.hovered() || r.has_focus();
+    let ink = match (on_yellow, hot || playing) {
+        (true, false) => DEEP,
+        (true, true) => BLUE,
+        (false, true) => YELLOW,
+        (false, false) => MUTED,
+    };
+    theme::speaker(ui.painter(), rect.center(), playing, ink);
+    r.on_hover_text(label)
 }
 
 fn switch(ui: &mut Ui, on: &mut bool, label: &str) -> bool {

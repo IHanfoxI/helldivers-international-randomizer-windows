@@ -80,6 +80,25 @@ pub struct Options {
 
 const TRIES: usize = 500;
 
+/// Voz con que `slot` puede sonar en `lang` sin salirse de `mode`: `now` si
+/// sirve, después la propia de la ranura y después cualquier otra.
+pub fn voice_for(
+    dir: &Path,
+    slot: &str,
+    lang: &str,
+    mode: VoiceMode,
+    now: Option<&str>,
+) -> Option<&'static str> {
+    let mut c = mode.candidates(slot);
+    c.retain(|v| dir.join(slot).join(v).join(lang).join(mods::patch0()).is_file());
+    [now, Some(slot)]
+        .into_iter()
+        .flatten()
+        .find_map(|want| c.iter().find(|v| **v == want))
+        .or(c.first())
+        .copied()
+}
+
 pub fn draw(kind: Kind, dir: &Path, opts: &Options, rng: &mut fastrand::Rng) -> Result<Picks> {
     // Lo conservado solo vale si el mod todavía lo trae (pudo cambiar de carpeta).
     let kept: Picks = opts
@@ -94,7 +113,7 @@ pub fn draw(kind: Kind, dir: &Path, opts: &Options, rng: &mut fastrand::Rng) -> 
     let mut voices: BTreeMap<String, String> = BTreeMap::new();
     let mut pools: BTreeMap<String, Vec<String>> = BTreeMap::new();
     if kind == Kind::Helldiver {
-        voices = draw_voices(opts, &kept, rng);
+        voices = draw_voices(dir, opts, &kept, rng);
         for (slot, voice) in &voices {
             pools.insert(slot.clone(), mods::langs_in(&dir.join(slot).join(voice)));
         }
@@ -127,15 +146,33 @@ pub fn draw(kind: Kind, dir: &Path, opts: &Options, rng: &mut fastrand::Rng) -> 
 
 /// Voz de cada ranura. El 2 y 2 se busca reintentando; si las ranuras
 /// conservadas lo hacen imposible, queda lo más parejo que salga.
-fn draw_voices(opts: &Options, kept: &Picks, rng: &mut fastrand::Rng) -> BTreeMap<String, String> {
+///
+/// No todas las voces existen en todos los idiomas (el latino de fans solo
+/// tiene las de mujer): si alguna de las permitidas suena en un idioma del
+/// sorteo, las que no quedan fuera.
+fn draw_voices(
+    dir: &Path,
+    opts: &Options,
+    kept: &Picks,
+    rng: &mut fastrand::Rng,
+) -> BTreeMap<String, String> {
+    let excluded = opts.excluded.get(&Kind::Helldiver);
+    let candidates = VOICES.map(|slot| {
+        let all = opts.modes.get(slot).copied().unwrap_or_default().candidates(slot);
+        let mut heard = all.clone();
+        heard.retain(|v| {
+            mods::langs_in(&dir.join(slot).join(v))
+                .iter()
+                .any(|l| !excluded.is_some_and(|e| e.contains(l)))
+        });
+        (slot, if heard.is_empty() { all } else { heard })
+    });
     let mut best = (usize::MAX, BTreeMap::new());
     for _ in 0..TRIES {
-        let voices: BTreeMap<String, String> = VOICES
-            .into_iter()
-            .map(|slot| {
-                let voice = kept.get(slot).and_then(|p| p.voice.clone()).unwrap_or_else(|| {
-                    let mode = opts.modes.get(slot).copied().unwrap_or_default();
-                    let c = mode.candidates(slot);
+        let voices: BTreeMap<String, String> = candidates
+            .iter()
+            .map(|(slot, c)| {
+                let voice = kept.get(*slot).and_then(|p| p.voice.clone()).unwrap_or_else(|| {
                     c[rng.usize(..c.len())].to_string()
                 });
                 (slot.to_string(), voice)

@@ -85,6 +85,13 @@ pub fn stream_path(patch: &Path) -> PathBuf {
     s.into()
 }
 
+/// El audio de un patch: id, dónde empieza y cuánto mide en su `.stream`.
+pub fn audio(patch: &Path) -> Result<Vec<(u64, u64, u32)>> {
+    let toc = std::fs::read(patch).ok().and_then(|toc| parse(&toc, 0));
+    let entries = toc.ok_or_else(|| Problem::BrokenMod(patch.to_path_buf()))?;
+    Ok(entries.iter().filter(|e| e.kind == STREAM).map(|e| (e.id, e.offset, e.size)).collect())
+}
+
 fn pad16(len: usize) -> usize {
     len.div_ceil(16) * 16 - len
 }
