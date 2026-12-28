@@ -19,22 +19,25 @@ path = "src/bin/cli.rs"
 
 [features]
 default = ["gui"]
-gui = ["dep:eframe", "dep:rfd", "dep:image", "dep:sys-locale"]
+gui = ["dep:eframe", "dep:rfd", "dep:image", "dep:sys-locale", "dep:windows-sys"]
 
 [dependencies]
 anyhow = "1"
 blake3 = "1"
 fastrand = "2"
+lewton = "0.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"], optional = true }
 rfd = { version = "0.18", optional = true }
 sys-locale = { version = "0.3", optional = true }
+ww2ogg = "0.1"
 
 # En Windows se dibuja con DirectX 12, que todo el que corre Helldivers 2 tiene;
 # en Linux, con OpenGL.
 [target.'cfg(windows)'.dependencies]
 eframe = { version = "0.38", default-features = false, features = ["accesskit", "wgpu"], optional = true }
+windows-sys = { version = "0.61", features = ["Win32_Media_Audio"], optional = true }
 winreg = "0.55"
 
 [target.'cfg(not(windows))'.dependencies]
