@@ -218,6 +218,52 @@ fn each_mod_has_its_own_languages() {
     assert!(picks[&Kind::Ship].values().all(|p| LANGS.contains(&p.lang.as_str())));
 }
 
+/// El latino de fans solo trae las voces de mujer.
+#[test]
+fn a_language_without_every_voice() {
+    let s = setup();
+    let hd = &s.dirs[&Kind::Helldiver];
+    for slot in draw::VOICES {
+        for voice in ["female1", "female2"] {
+            write_patch(&hd.join(slot).join(voice).join("la"), &[(1, b"la")]);
+        }
+    }
+    let mut rng = fastrand::Rng::with_seed(10);
+    let mut opts = Options {
+        excluded: [(Kind::Helldiver, LANGS.map(String::from).into())].into(),
+        balance: true,
+        avoid_repeat: true,
+        ..Default::default()
+    };
+    // solo latino: las cuatro ranuras suenan, con voces de mujer
+    for _ in 0..50 {
+        let p = draw::draw(Kind::Helldiver, hd, &opts, &mut rng).unwrap();
+        assert_eq!(p.len(), 4);
+        assert!(p.iter().all(|(slot, p)| p.lang == "la" && p.path(hd, slot).is_file()));
+    }
+    // una ranura que solo admite su voz de hombre se queda como estaba
+    opts.modes.insert("male1".into(), VoiceMode::Own);
+    let p = draw::draw(Kind::Helldiver, hd, &opts, &mut rng).unwrap();
+    assert!(p.len() == 3 && !p.contains_key("male1"));
+    // con todos los idiomas nunca sale una voz de hombre en latino
+    let opts = Options { balance: true, avoid_repeat: true, ..Default::default() };
+    let draws: Vec<_> =
+        (0..300).map(|_| draw::draw(Kind::Helldiver, hd, &opts, &mut rng).unwrap()).collect();
+    assert!(draws.iter().any(|p| p.values().any(|p| p.lang == "la")));
+    for p in &draws {
+        assert!(p.iter().all(|(slot, p)| p.path(hd, slot).is_file()));
+        let men = p.values().filter(|p| draw::is_male(p.voice.as_ref().unwrap())).count();
+        assert_eq!(men, 2);
+    }
+    // elegido a mano: cambia de voz solo si hace falta y si el menú lo permite
+    let voice = |slot, lang, mode, now| draw::voice_for(hd, slot, lang, mode, now);
+    assert_eq!(voice("male1", "la", VoiceMode::Any, Some("female2")), Some("female2"));
+    assert_eq!(voice("male1", "la", VoiceMode::Any, Some("male1")), Some("female1"));
+    assert_eq!(voice("male1", "la", VoiceMode::Gender, None), None);
+    assert_eq!(voice("male1", "jp", VoiceMode::Any, Some("purist")), Some("purist"));
+    assert_eq!(voice("male1", "jp", VoiceMode::Own, Some("purist")), Some("male1"));
+}
+
 #[test]
 fn choosing_one_voice_leaves_the_others_alone() {
     let s = setup();

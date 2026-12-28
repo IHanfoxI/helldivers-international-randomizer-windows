@@ -139,7 +139,7 @@ impl Art {
         let flags = [
             art!("flag_us.png"), art!("flag_es.png"), art!("flag_ms.png"), art!("flag_bp.png"),
             art!("flag_fr.png"), art!("flag_de.png"), art!("flag_it.png"), art!("flag_jp.png"),
-            art!("flag_cn.png"), art!("flag_ru.png"), art!("flag_ko.png"),
+            art!("flag_cn.png"), art!("flag_ru.png"), art!("flag_ko.png"), art!("flag_la.png"),
             art!("flag_random.png"),
         ];
         macro_rules! figures {

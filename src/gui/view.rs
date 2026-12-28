@@ -547,7 +547,7 @@ impl App {
         if !hot && !egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&r)) {
             return;
         }
-        let mut langs = self.langs(kind);
+        let mut langs = self.slot_langs(kind, slot);
         if self.cfg.dir(kind).is_some_and(|d| mods::has_random(d, slot)) {
             langs.insert(0, mods::RANDOM);
         }

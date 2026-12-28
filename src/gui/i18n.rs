@@ -9,9 +9,9 @@ use serde::Deserialize;
 /// Orden del selector de idioma.
 pub const UI_LANGS: [&str; 11] =
     ["us", "es", "ms", "bp", "fr", "de", "it", "ru", "jp", "cn", "ko"];
-/// Orden de las banderas. Los dos últimos son doblajes de fans.
-pub const VOICE_LANGS: [&str; 11] =
-    ["us", "es", "ms", "bp", "fr", "de", "it", "jp", "cn", "ru", "ko"];
+/// Orden de las banderas. Los tres últimos son doblajes de fans.
+pub const VOICE_LANGS: [&str; 12] =
+    ["us", "es", "ms", "bp", "fr", "de", "it", "jp", "cn", "ru", "ko", "la"];
 
 #[derive(Deserialize)]
 pub struct Strings {

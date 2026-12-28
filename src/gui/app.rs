@@ -235,16 +235,16 @@ impl App {
     /// Idiomas que se pueden sortear en `kind`: los del juego y, solo para los
     /// Helldivers, los doblajes de fans que traiga el mod elegido.
     pub fn langs(&self, kind: Kind) -> Vec<&'static str> {
-        let voice = draw::VOICES[0];
-        let present = self
+        // el latino de fans solo existe en las voces de mujer: hay que mirar todas
+        let present: Vec<String> = self
             .cfg
             .dir(kind)
             .filter(|_| kind == Kind::Helldiver)
-            .map(|d| mods::langs_in(&d.join(voice).join(voice)))
+            .map(|d| draw::VOICES.iter().flat_map(|v| mods::langs_in(&d.join(v).join(v))).collect())
             .unwrap_or_default();
         VOICE_LANGS
             .into_iter()
-            .filter(|l| !matches!(*l, "ru" | "ko") || present.iter().any(|p| p == l))
+            .filter(|l| !matches!(*l, "ru" | "ko" | "la") || present.iter().any(|p| p == l))
             .collect()
     }
 
@@ -365,21 +365,30 @@ impl App {
         });
     }
 
+    /// Voz con que `slot` puede sonar en `lang`: la que ya tiene, si existe en
+    /// ese idioma, y si no otra de las que permite su menú.
+    fn voice_for(&self, slot: &str, lang: &str) -> Option<&'static str> {
+        let dir = self.cfg.dir(Kind::Helldiver)?;
+        let mode = self.cfg.slot_modes.get(slot).copied().unwrap_or_default();
+        let now = self.picks.get(&Kind::Helldiver).and_then(|p| p.get(slot)?.voice.as_deref());
+        draw::voice_for(dir, slot, lang, mode, now)
+    }
+
+    /// Los idiomas que se le pueden poner a mano a una ranura.
+    pub fn slot_langs(&self, kind: Kind, slot: &str) -> Vec<&'static str> {
+        let mut langs = self.langs(kind);
+        langs.retain(|l| kind != Kind::Helldiver || self.voice_for(slot, l).is_some());
+        langs
+    }
+
     /// Pone `lang` en una sola ranura, al tiro y sin tocar las demás. Queda
     /// conservada, para que el próximo sorteo no la cambie.
     pub fn choose_lang(&mut self, ctx: &egui::Context, kind: Kind, slot: &str, lang: &str) {
         if self.drawing() {
             return;
         }
-        // Sigue con la voz que ya le tocó, salvo que su menú ya no la permita.
-        let voice = (kind == Kind::Helldiver).then(|| {
-            let mode = self.cfg.slot_modes.get(slot).copied().unwrap_or_default();
-            self.picks
-                .get(&kind)
-                .and_then(|p| p.get(slot)?.voice.clone())
-                .filter(|v| mode.candidates(slot).contains(&v.as_str()))
-                .unwrap_or_else(|| slot.to_string())
-        });
+        let voice = (kind == Kind::Helldiver)
+            .then(|| self.voice_for(slot, lang).unwrap_or(slot).to_string());
         let pick = Pick { voice, lang: lang.to_string() };
         self.notice = None;
         self.spin = None;

@@ -70,6 +70,7 @@
    "cn": "Chinese (Simplified)",
    "ru": "Russian (fan dub)",
    "ko": "Korean (fan dub)",
+   "la": "Latin Spanish (fan dub)",
    "random": "Random (mixed)"
   },
   "man": "Man",
@@ -168,6 +169,7 @@
    "cn": "Chino (simplificado)",
    "ru": "Ruso (fandub)",
    "ko": "Coreano (fandub)",
+   "la": "Español latino (fandub)",
    "random": "Random (mezcla)"
   },
   "man": "Hombre",
@@ -266,6 +268,7 @@
    "cn": "中国語（簡体）",
    "ru": "ロシア語（ファン吹き替え）",
    "ko": "韓国語（ファン吹き替え）",
+   "la": "中南米スペイン語（ファン吹き替え）",
    "random": "ランダム（混合）"
   },
   "man": "男性",
@@ -364,6 +367,7 @@
    "cn": "Chinesisch (vereinfacht)",
    "ru": "Russisch (Fan-Dub)",
    "ko": "Koreanisch (Fan-Dub)",
+   "la": "Spanisch, Lateinam. (Fan-Dub)",
    "random": "Zufall (gemischt)"
   },
   "man": "Mann",
@@ -462,6 +466,7 @@
    "cn": "Chinois (simplifié)",
    "ru": "Russe (fandub)",
    "ko": "Coréen (fandub)",
+   "la": "Espagnol latino (fandub)",
    "random": "Aléatoire (mélange)"
   },
   "man": "Homme",
@@ -560,6 +565,7 @@
    "cn": "Cinese (semplificato)",
    "ru": "Russo (fandub)",
    "ko": "Coreano (fandub)",
+   "la": "Spagnolo latino (fandub)",
    "random": "Casuale (misto)"
   },
   "man": "Uomo",
@@ -658,6 +664,7 @@
    "cn": "Chino (simplificado)",
    "ru": "Ruso (fandub)",
    "ko": "Coreano (fandub)",
+   "la": "Español latino (fandub)",
    "random": "Random (mezcla)"
   },
   "man": "Hombre",
@@ -756,6 +763,7 @@
    "cn": "Chinês (simplificado)",
    "ru": "Russo (fandub)",
    "ko": "Coreano (fandub)",
+   "la": "Espanhol latino (fandub)",
    "random": "Aleatório (misto)"
   },
   "man": "Homem",
@@ -854,6 +862,7 @@
    "cn": "中文（简体）",
    "ru": "俄语（粉丝配音）",
    "ko": "韩语（粉丝配音）",
+   "la": "拉美西班牙语（粉丝配音）",
    "random": "随机（混合）"
   },
   "man": "男声",
@@ -952,6 +961,7 @@
    "cn": "Китайский (упрощённый)",
    "ru": "Русский (фан-даб)",
    "ko": "Корейский (фан-даб)",
+   "la": "Испанский, Лат. Ам. (фан-даб)",
    "random": "Случайно (микс)"
   },
   "man": "Мужчина",
@@ -1050,6 +1060,7 @@
    "cn": "중국어 (간체)",
    "ru": "러시아어 (팬더빙)",
    "ko": "한국어 (팬더빙)",
+   "la": "라틴 스페인어 (팬더빙)",
    "random": "무작위 (혼합)"
   },
   "man": "남성",
